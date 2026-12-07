@@ -170,3 +170,17 @@ def test_hook_never_fails(monkeypatch):
 def test_command_line_help_lists_every_command():
     for name in ("on", "off", "snooze", "quiet", "voice", "voices", "volume", "rate", "doctor"):
         assert name in voice.cli(["help"])
+
+
+def test_hook_prefers_the_same_python_the_docs_install_into():
+    # On Windows `python3` can be a second install without edge-tts: the hook ran there and stayed silent.
+    root = Path(__file__).resolve().parents[1]
+    hooks = json.loads((root / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+    for groups in hooks.values():
+        assert groups[0]["hooks"][0]["command"].startswith("python ")
+
+
+def test_edge_tts_from_another_python_is_found(monkeypatch):
+    monkeypatch.setattr(voice.importlib.util, "find_spec", lambda name: None)
+    monkeypatch.setattr(voice.shutil, "which", lambda name: "/bin/edge-tts" if name == "edge-tts" else None)
+    assert voice.edge_command() == ["/bin/edge-tts"]

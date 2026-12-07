@@ -7,6 +7,7 @@ As a CLI:   voice.py help        (on, off, snooze, voice, voices, volume, rate, 
 Standard library only. The default engine needs the `edge-tts` package.
 """
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -167,6 +168,12 @@ def _run(cmd: list, timeout: float) -> bool:
         return False
 
 
+def edge_command() -> list:
+    """edge-tts from this Python or, when it lives in another one, from the PATH."""
+    exe = None if importlib.util.find_spec("edge_tts") else shutil.which("edge-tts")
+    return [exe] if exe else [sys.executable, "-m", "edge_tts"]
+
+
 def _healthy(url: str) -> bool:
     if not url:
         return True
@@ -194,7 +201,7 @@ def synthesize(cfg: dict, text: str) -> Path | None:
         return out
     part = out.with_name(f"part-{os.getpid()}-{out.name}")
     if engine == "edge":
-        cmd = [sys.executable, "-m", "edge_tts", "--voice", voice, f"--rate={cfg['rate']:+d}%",
+        cmd = [*edge_command(), "--voice", voice, f"--rate={cfg['rate']:+d}%",
                f"--text={text}", "--write-media", str(part)]
     else:
         values = {"{text}": text, "{voice}": voice, "{out}": str(part)}
@@ -370,7 +377,7 @@ def status(cfg: dict) -> str:
 
 
 def doctor(cfg: dict) -> str:
-    has_edge = _run([sys.executable, "-c", "import edge_tts"], 20)
+    has_edge = _run([*edge_command(), "--version"], 20)
     player = next((p for p in ("ffplay", "mpv", "afplay") if shutil.which(p)), None)
     rows = [f"python    {sys.version.split()[0]}  {sys.executable}",
             f"edge-tts  {'ok' if has_edge else f'MISSING: {sys.executable} -m pip install edge-tts'}",
@@ -427,7 +434,7 @@ def cli(args: list) -> str:
         cfg["events"][rest[0]] = rest[1] == "on"
         return saved(f"{rest[0]}: {rest[1]}")
     if cmd == "voices":
-        done = subprocess.run([sys.executable, "-m", "edge_tts", "--list-voices"], capture_output=True,
+        done = subprocess.run([*edge_command(), "--list-voices"], capture_output=True,
                               text=True, encoding="utf-8", timeout=60)
         if done.returncode:
             raise SystemExit("could not list voices; run: voice.py doctor")
