@@ -298,3 +298,31 @@ def test_effect_shapes_the_voice_but_not_your_own_program(monkeypatch, tmp_path)
     voice.play({**voice.DEFAULTS, "effect": "butler"}, "x")
     voice.play({**voice.DEFAULTS, "effect": "butler", "engine": "command"}, "x")
     assert "-af" in ran[0] and "-af" not in ran[1]
+
+
+def test_panel_declares_both_color_schemes():
+    # without it the browser draws a black clock icon on the dark page
+    html = (Path(__file__).parent.parent / "scripts" / "panel.html").read_text(encoding="utf-8")
+    assert "color-scheme:light dark" in html
+
+
+def test_documentation_links_point_to_real_files_and_sections():
+    import re
+    root = Path(__file__).parent.parent
+    slug = lambda t: re.sub(r"[^\w\- ]", "", t.lower()).strip().replace(" ", "-")
+    broken = []
+    for doc in [*root.glob("*.md"), *root.glob("docs/*.md")]:
+        text = re.sub(r"```.*?```", "", doc.read_text(encoding="utf-8"), flags=re.S)
+        for link in re.findall(r'\]\(([^)\s]+)\)|(?:src|srcset)="([^"]+)"', text):
+            link = link[0] or link[1]
+            if "://" in link:
+                continue
+            path, _, anchor = link.partition("#")
+            target = (doc.parent / path) if path else doc
+            if not target.exists():
+                broken.append(f"{doc.name}: {link}")
+            elif anchor:
+                heads = re.findall(r"^#+ (.+)$", target.read_text(encoding="utf-8"), flags=re.M)
+                if anchor not in [slug(h) for h in heads]:
+                    broken.append(f"{doc.name}: {link}")
+    assert not broken

@@ -7,6 +7,30 @@ Feito para quem trabalha com várias sessões ao mesmo tempo e perde as notifica
 
 > "Ana, a sessão página de checkout ficou pronta."
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-dark-pt.png">
+  <img src="docs/images/panel-pt.png" alt="Painel de ajustes: voz, volume, pausa e silêncio" width="760">
+</picture>
+
+## Recursos
+
+- **Diz qual sessão** terminou ou precisa da sua permissão, pelo título.
+- **Uma voz por vez**, mesmo com muitas sessões abertas, e o Claude nunca espera por ela.
+- **Controle total:** liga e desliga, pausa, horário de silêncio, volume, velocidade, pronúncia.
+- **Painel de ajustes** no navegador, ou pedidos normais ao Claude.
+- **Centenas de vozes naturais grátis**, ou uma que funciona sem internet.
+- **Português e inglês.** Sem telemetria e sem gastar tokens do Claude nos avisos.
+
+## Documentação
+
+**[Guia completo](docs/GUIDE.pt-BR.md):** [instalação passo a passo](docs/GUIDE.pt-BR.md#instalação-passo-a-passo) ·
+[painel](docs/GUIDE.pt-BR.md#o-painel-de-ajustes) · [comandos](docs/GUIDE.pt-BR.md#todos-os-comandos) ·
+[vozes](docs/GUIDE.pt-BR.md#vozes-e-motores) · [configuração](docs/GUIDE.pt-BR.md#arquivo-de-configuração) ·
+[privacidade](docs/GUIDE.pt-BR.md#privacidade-e-arquivos) · [problemas](docs/GUIDE.pt-BR.md#solução-de-problemas) ·
+[atualizar e desinstalar](docs/GUIDE.pt-BR.md#atualizar-e-desinstalar) · [perguntas](docs/GUIDE.pt-BR.md#perguntas-frequentes)
+
+Usado todo dia no Windows 11; macOS e Linux ainda precisam de teste em máquinas reais.
+
 ## Instalação
 
 Você precisa do Claude Code, do Python 3.10 ou mais novo e de um tocador de áudio (o `ffplay`, que vem

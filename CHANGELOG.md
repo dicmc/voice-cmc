@@ -12,3 +12,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and
 - Engines: `edge`, `piper` (offline), `system` and `command`.
 - `butler` voice effect.
 - Phrases in English and Portuguese.
+- Complete guide with screenshots, in English and Portuguese.

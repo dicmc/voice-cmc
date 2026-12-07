@@ -7,6 +7,30 @@ Made for people who run several sessions at once and miss the notifications.
 
 > "Ana, checkout page is ready."
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-dark-en.png">
+  <img src="docs/images/panel-en.png" alt="Settings panel: voice, volume, pause and quiet hours" width="760">
+</picture>
+
+## Features
+
+- **Says which session** finished or needs your permission, by its title.
+- **One voice at a time**, even with many sessions open, and Claude never waits for it.
+- **Full control:** on and off, pause, daily quiet hours, volume, speed, pronunciation.
+- **Settings panel** in the browser, or plain requests to Claude.
+- **Hundreds of free natural voices**, or one that works without internet.
+- **English and Portuguese.** No telemetry, no Claude tokens spent on announcements.
+
+## Documentation
+
+**[Complete guide](docs/GUIDE.md):** [install step by step](docs/GUIDE.md#install-step-by-step) ·
+[panel](docs/GUIDE.md#the-settings-panel) · [commands](docs/GUIDE.md#all-commands) ·
+[voices](docs/GUIDE.md#voices-and-engines) · [configuration](docs/GUIDE.md#configuration-file) ·
+[privacy](docs/GUIDE.md#privacy-and-files) · [troubleshooting](docs/GUIDE.md#troubleshooting) ·
+[update and uninstall](docs/GUIDE.md#update-and-uninstall) · [FAQ](docs/GUIDE.md#faq)
+
+Used daily on Windows 11; macOS and Linux still need testing on real machines.
+
 ## Install
 
 Requirements: Claude Code, Python 3.10 or newer, and an audio player (`ffplay` from
