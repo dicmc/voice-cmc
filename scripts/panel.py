@@ -18,7 +18,7 @@ import voice
 
 IDLE_SECONDS = 300  # background tabs are throttled to about one ping a minute
 # "engine" and the external command stay out: the panel never decides which program runs
-ALLOWED = {"on", "off", "snooze", "quiet", "event", "voice", "volume", "rate", "language", "name",
+ALLOWED = {"on", "off", "snooze", "quiet", "event", "voice", "volume", "rate", "effect", "language", "name",
            "pronounce", "say", "test"}
 
 
@@ -47,16 +47,19 @@ class Panel:
         return [dict(zip(("when", "result", "text"), line.split("\t"))) for line in reversed(lines)]
 
     def try_voice(self, voice_id: str) -> None:
-        cfg = {**voice.load_config(), "voice": voice_id, "engine": "edge"}
+        cfg = {**voice.load_config(), "voice": voice_id}
+        cfg["engine"] = voice.engine_for(voice_id, cfg["engine"])
         self.sample(cfg)
 
     @staticmethod
     def sample(cfg: dict) -> None:
-        ok, error = voice.speak(cfg, voice.phrase(cfg, "test"))
+        ok, error = voice.speak({**cfg, "strict": True}, voice.phrase(cfg, "test"))
         if not ok:
             raise SystemExit(error)
 
     def voices(self) -> list:
+        offline = [{"id": m, "label": m.split("-")[1].capitalize(), "group": "offline"}
+                   for m in voice.installed_models()]
         if self._voices is None:
             flags = {"creationflags": 0x08000000} if voice.WINDOWS else {}
             try:
@@ -68,14 +71,14 @@ class Panel:
             found = [{"id": r[0], "label": r[0].split("-")[-1].replace("MultilingualNeural", "").replace("Neural", ""),
                       "locale": "-".join(r[0].split("-")[:-1]), "gender": r[1] if len(r) > 1 else ""} for r in rows]
             if not found:
-                return list(self.extra_voices)  # offline now; try again on the next load
+                return [*self.extra_voices, *offline]  # no internet now; try again on the next load
             self._voices = found
-        return [*self.extra_voices, *self._voices]
+        return [*self.extra_voices, *offline, *self._voices]
 
     def state(self) -> dict:
         cfg = voice.load_config()
         return {**{k: cfg[k] for k in ("enabled", "snooze_until", "quiet_hours", "events", "language", "name",
-                                       "volume", "rate", "pronunciations")},
+                                       "volume", "rate", "effect", "pronunciations")},
                 "voice": self.current_voice(), "quiet_reason": self.why_quiet(), "history": self.history(),
                 "hidden": self.hidden, "now": time.time()}
 

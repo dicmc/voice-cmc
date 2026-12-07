@@ -22,8 +22,14 @@ from pathlib import Path
 
 WINDOWS = os.name == "nt"
 MAX_PLAY_SECONDS = 600
+OFFLINE_VOICES = {"pt": "pt_BR-faber-medium", "en": "en_US-ljspeech-medium"}
 CACHE_LIMIT = 200  # audio files kept on disk
 LOCK_NAME = "speaking.lock"
+EFFECTS = {  # ffmpeg audio filters, applied while playing
+    "none": "",
+    "butler": "aresample=24000,asetrate=22080,aresample=24000,atempo=1.04,highpass=f=80,"
+              "bass=g=2:f=140,aecho=0.9:0.5:22:0.16,alimiter=limit=0.95",
+}
 
 DEFAULTS = {
     "enabled": True,
@@ -32,10 +38,11 @@ DEFAULTS = {
     "events": {"stop": True, "permission": True},
     "language": "en",  # phrases: en | pt
     "name": "",  # how the voice calls you; empty = no name
-    "engine": "edge",  # edge | system | command
+    "engine": "edge",  # edge | piper | system | command
     "voice": "en-US-AndrewNeural",
     "volume": 100,  # 0-100
     "rate": 0,  # -50..100, percent
+    "effect": "none",  # none | butler (deeper, with a touch of room)
     "pronunciations": {},  # {"written": "spoken"}
     "command": [],  # engine "command": argv with {text} {voice} {out}
     "health_url": "",  # engine "command": must answer before the command runs
@@ -184,16 +191,43 @@ def _healthy(url: str) -> bool:
         return False
 
 
+def installed_models() -> list:
+    """Offline (Piper) voices on this machine."""
+    return sorted(m.stem for m in (home() / "models").glob("*.onnx") if m.with_name(m.name + ".json").exists())
+
+
+def engine_for(voice: str, current: str) -> str:
+    if voice.endswith("Neural"):
+        return "edge"
+    return "piper" if voice in installed_models() else current
+
+
+def _options(cfg: dict) -> list:
+    """(engine, voice) pairs, best first. The offline voice, when installed, is the safety net."""
+    options = []
+    if cfg["engine"] != "command" or (cfg["command"] and _healthy(cfg["health_url"])):
+        options.append((cfg["engine"], cfg["voice"]))
+    if cfg.get("strict"):  # a sample must be the voice that was asked for
+        return options
+    if cfg["engine"] == "command" and cfg["fallback_voice"]:
+        options.append(("edge", cfg["fallback_voice"]))
+    if cfg["engine"] != "piper":
+        options += [("piper", m) for m in installed_models() if m[:2] == str(cfg["language"])[:2]][:1]
+    return options
+
+
 def synthesize(cfg: dict, text: str) -> Path | None:
-    """Create (or reuse) the audio file for this text. None = the engine could not do it."""
+    """Create (or reuse) the audio file for this text. None = no engine could do it."""
+    for engine, voice in _options(cfg):
+        audio = _synthesize_with(cfg, engine, voice, text)
+        if audio:
+            return audio
+    return None
+
+
+def _synthesize_with(cfg: dict, engine: str, voice: str, text: str) -> Path | None:
     cache = home() / "cache"
     cache.mkdir(parents=True, exist_ok=True)
-    engine, voice = cfg["engine"], cfg["voice"]
-    if engine == "command" and not (cfg["command"] and _healthy(cfg["health_url"])):
-        if not cfg["fallback_voice"]:
-            return None
-        engine, voice = "edge", cfg["fallback_voice"]
-
     key = hashlib.sha256(f"{engine}|{voice}|{cfg['rate']}|{cfg['command']}|{text}".encode()).hexdigest()[:32]
     out = cache / f"{key}.{'mp3' if engine == 'edge' else 'wav'}"
     if out.exists():
@@ -203,14 +237,15 @@ def synthesize(cfg: dict, text: str) -> Path | None:
     if engine == "edge":
         cmd = [*edge_command(), "--voice", voice, f"--rate={cfg['rate']:+d}%",
                f"--text={text}", "--write-media", str(part)]
+    elif engine == "piper":
+        cmd = [sys.executable, "-m", "piper", "-m", str(home() / "models" / f"{voice}.onnx"),
+               "--length-scale", f"{100 / (100 + cfg['rate']):.2f}", "-f", str(part), "--", text]
     else:
         values = {"{text}": text, "{voice}": voice, "{out}": str(part)}
         cmd = [values.get(arg, arg) for arg in cfg["command"]]
     ok = _run(cmd, 180) and part.exists() and part.stat().st_size > 500
     if not ok:
         part.unlink(missing_ok=True)
-        if engine == "command" and cfg["fallback_voice"]:
-            return synthesize({**cfg, "engine": "edge", "voice": cfg["fallback_voice"]}, text)
         return None
     os.replace(part, out)
     for old in sorted(cache.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True)[CACHE_LIMIT:]:
@@ -218,11 +253,14 @@ def synthesize(cfg: dict, text: str) -> Path | None:
     return out
 
 
-def player_command(audio: Path, volume: int) -> list | None:
+def player_command(audio: Path, volume: int, effect: str = "none") -> list | None:
+    sound = EFFECTS.get(effect, "")
     if shutil.which("ffplay"):
-        return ["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", "-volume", str(volume), str(audio)]
+        return ["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", "-volume", str(volume),
+                *(["-af", sound] if sound else []), str(audio)]
     if shutil.which("mpv"):
-        return ["mpv", "--no-video", "--really-quiet", f"--volume={volume}", str(audio)]
+        return ["mpv", "--no-video", "--really-quiet", f"--volume={volume}",
+                *([f"--af=lavfi=[{sound}]"] if sound else []), str(audio)]
     if shutil.which("afplay"):
         return ["afplay", "-v", f"{volume / 100:.2f}", str(audio)]
     return None
@@ -262,7 +300,8 @@ def play(cfg: dict, text: str) -> tuple[bool, str]:
     audio = synthesize(cfg, text)
     if not audio:
         return False, "could not create the audio (run: voice.py doctor)"
-    cmd = player_command(audio, int(cfg["volume"]))
+    # a voice from your own program is played as it is
+    cmd = player_command(audio, int(cfg["volume"]), "none" if cfg["engine"] == "command" else cfg["effect"])
     if not cmd:
         return False, "no audio player found (install ffmpeg or mpv)"
     return (True, "") if _run(cmd, MAX_PLAY_SECONDS) else (False, "playback failed")
@@ -345,7 +384,9 @@ HELP = """voice-herald commands
   event stop|permission on|off
   voices [filter]            list voices (example: voices pt-BR)
   voice <id>                 switch voice and hear it
-  engine edge|system|command
+  offline [voice]            download (about 60 MB) and use a voice that needs no internet
+  engine edge|piper|system|command
+  effect none|butler         change the character of the voice
   volume 0-100               rate -50..100
   language en|pt             name <what to call you> | name off
   say <text>                 speak a text now
@@ -382,6 +423,7 @@ def doctor(cfg: dict) -> str:
     player = next((p for p in ("ffplay", "mpv", "afplay") if shutil.which(p)), None)
     rows = [f"python    {sys.version.split()[0]}  {sys.executable}",
             f"edge-tts  {'ok' if has_edge else f'MISSING: {sys.executable} -m pip install edge-tts'}",
+            f"offline   {', '.join(installed_models()) or 'none (optional: voice.py offline)'}",
             f"player    {player or 'MISSING: install ffmpeg or mpv'}"]
     if cfg["engine"] == "command":
         rows.append(f"command   {'set' if cfg['command'] else 'MISSING in config.json'}, "
@@ -443,9 +485,7 @@ def cli(args: list) -> str:
         rows = [r for r in done.stdout.splitlines() if "Neural" in r and want.lower() in r.lower()]
         return "\n".join(rows) or f"no voice matches '{want}'"
     if cmd == "voice":
-        new = {**cfg, "voice": need()}
-        if new["voice"].endswith("Neural"):
-            new["engine"] = "edge"
+        new = {**cfg, "voice": need(), "engine": engine_for(arg, cfg["engine"]), "strict": True}
         ok, error = speak(new, phrase(new, "test"))  # a voice that cannot speak is never saved
         if not ok:
             raise SystemExit(f"kept {cfg['voice']}: {error}")
@@ -453,11 +493,30 @@ def cli(args: list) -> str:
         cfg.update(voice=new["voice"], engine=new["engine"])
         save_config(cfg)
         return f"Voice: {cfg['voice']}"
+    if cmd == "offline":
+        model = arg or OFFLINE_VOICES.get(str(cfg["language"])[:2], OFFLINE_VOICES["en"])
+        if not re.fullmatch(r"[a-z]{2,3}_[A-Z]{2}-\w+-(x_low|low|medium|high)", model):
+            raise SystemExit("a voice looks like pt_BR-faber-medium; see https://rhasspy.github.io/piper-samples")
+        if not importlib.util.find_spec("piper"):
+            raise SystemExit(f"first run: {sys.executable} -m pip install piper-tts")
+        if model not in installed_models():
+            folder = home() / "models"
+            folder.mkdir(parents=True, exist_ok=True)
+            if not _run([sys.executable, "-m", "piper.download_voices", "--download-dir", str(folder), model], 900) \
+                    or model not in installed_models():
+                (folder / f"{model}.onnx").unlink(missing_ok=True)  # never keep half a download
+                raise SystemExit(f"could not download {model}")
+        return cli(["voice", model])
     if cmd == "engine":
-        if need() not in ("edge", "system", "command"):
-            raise SystemExit("use: engine edge|system|command")
+        if need() not in ("edge", "piper", "system", "command"):
+            raise SystemExit("use: engine edge|piper|system|command")
         cfg["engine"] = arg
         return saved(f"Engine: {arg}")
+    if cmd == "effect":
+        if need() not in EFFECTS:
+            raise SystemExit(f"use: effect {'|'.join(EFFECTS)}")
+        cfg["effect"] = arg
+        return saved(f"Effect: {arg}")
     if cmd == "volume":
         cfg["volume"] = bounded(need(), 0, 100, "volume")
         return saved(f"Volume: {cfg['volume']}")

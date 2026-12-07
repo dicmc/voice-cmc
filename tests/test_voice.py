@@ -95,7 +95,7 @@ def test_switch_voice(monkeypatch):
 
 @pytest.mark.parametrize("args", [["volume", "101"], ["volume", "loud"], ["rate", "-51"], ["snooze", "soon"],
                                   ["quiet", "25:00-08:00"], ["quiet", "x"], ["event", "stop"], ["volume"],
-                                  ["language", "xx"], ["engine", "magic"], ["nonsense"]])
+                                  ["language", "xx"], ["engine", "magic"], ["effect", "robot"], ["nonsense"]])
 def test_bad_values_are_refused_and_change_nothing(args):
     with pytest.raises(SystemExit):
         voice.cli(args)
@@ -234,3 +234,67 @@ def test_panel_cannot_choose_which_program_runs(panel_server):
     for verb in ("engine", "doctor", "command", "_say"):
         assert panel_server("/api/cmd", json.dumps({"args": [verb, "command"]}))[0] == 400
     assert "command" not in json.loads(panel_server("/api/state")[1])
+
+
+# ------------------------------------------------------------ offline voice
+
+def install_model(home, name="en_US-ljspeech-medium"):
+    (home / "models").mkdir(exist_ok=True)
+    (home / "models" / f"{name}.onnx").write_bytes(b"x")
+    (home / "models" / f"{name}.onnx.json").write_text("{}")
+
+
+def test_offline_voice_takes_over_when_the_internet_fails(monkeypatch, isolated_home):
+    install_model(isolated_home)
+    ran = []
+
+    def run(cmd, timeout):
+        ran.append(cmd)
+        if "piper" not in cmd:
+            return False
+        Path(cmd[cmd.index("-f") + 1]).write_bytes(b"x" * 1000)
+        return True
+    monkeypatch.setattr(voice, "_run", run)
+    assert voice.synthesize(dict(voice.DEFAULTS), "hello").suffix == ".wav"
+    assert len(ran) == 2
+
+
+def test_sample_never_uses_another_voice(monkeypatch, isolated_home):
+    install_model(isolated_home)
+    ran = []
+    monkeypatch.setattr(voice, "_run", lambda cmd, timeout: ran.append(cmd) and False)
+    with pytest.raises(SystemExit):
+        voice.cli(["voice", "en-US-GuyNeural"])
+    assert len(ran) == 1 and "piper" not in ran[0]
+
+
+def test_choosing_an_installed_model_uses_piper(monkeypatch, isolated_home):
+    install_model(isolated_home)
+    monkeypatch.setattr(voice, "play", lambda cfg, text: (True, ""))
+    voice.cli(["voice", "en_US-ljspeech-medium"])
+    assert voice.load_config()["engine"] == "piper"
+    assert "strict" not in json.loads((isolated_home / "config.json").read_text(encoding="utf-8"))
+
+
+def test_offline_refuses_odd_names_and_drops_half_downloads(monkeypatch, isolated_home):
+    with pytest.raises(SystemExit):
+        voice.cli(["offline", "../evil"])
+    monkeypatch.setattr(voice.importlib.util, "find_spec", lambda name: True)
+
+    def run(cmd, timeout):
+        (isolated_home / "models" / "en_US-ljspeech-medium.onnx").write_bytes(b"half")
+        return False
+    monkeypatch.setattr(voice, "_run", run)
+    with pytest.raises(SystemExit):
+        voice.cli(["offline"])
+    assert voice.installed_models() == [] and not list((isolated_home / "models").iterdir())
+
+
+def test_effect_shapes_the_voice_but_not_your_own_program(monkeypatch, tmp_path):
+    monkeypatch.setattr(voice.shutil, "which", lambda name: name)
+    monkeypatch.setattr(voice, "synthesize", lambda cfg, text: tmp_path / "a.wav")
+    ran = []
+    monkeypatch.setattr(voice, "_run", lambda cmd, timeout: ran.append(cmd) or True)
+    voice.play({**voice.DEFAULTS, "effect": "butler"}, "x")
+    voice.play({**voice.DEFAULTS, "effect": "butler", "engine": "command"}, "x")
+    assert "-af" in ran[0] and "-af" not in ran[1]

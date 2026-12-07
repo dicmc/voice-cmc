@@ -9,5 +9,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and
 - Spoken announcement when a session finishes or asks for permission.
 - Controls: on, off, snooze, quiet hours, per-event switch, voice, volume, rate, name, pronunciation.
 - Local settings page (`panel`).
-- Engines: `edge`, `system` and `command`.
+- Engines: `edge`, `piper` (offline), `system` and `command`.
+- `butler` voice effect.
 - Phrases in English and Portuguese.

@@ -43,6 +43,8 @@ Rode `/voice-herald:voice panel` para abrir a tela de ajustes no navegador, use 
 | `/voice-herald:voice event stop off` | Só fala quando há pedido de permissão |
 | `/voice-herald:voice voices pt-BR` | Lista as vozes |
 | `/voice-herald:voice voice pt-BR-AntonioNeural` | Troca a voz, tocando uma amostra antes |
+| `/voice-herald:voice offline` | Baixa e usa uma voz que não precisa de internet |
+| `/voice-herald:voice effect butler` | Voz mais grave, estilo mordomo (`effect none` desfaz) |
 | `/voice-herald:voice volume 60` | Volume, de 0 a 100 |
 | `/voice-herald:voice rate 10` | Velocidade, de -50 a 100 por cento |
 | `/voice-herald:voice name Ana` | Como a voz chama você |
@@ -54,6 +56,9 @@ As configurações ficam em `~/.claude/voice-herald/config.json`.
 ## Motores de voz
 
 - `edge` (padrão): natural e grátis, precisa de internet.
+- `piper`: voz boa que roda no seu computador, sem internet. É opcional: instale com
+  `python -m pip install piper-tts` e rode `/voice-herald:voice offline` (baixa 60 MB). Depois disso,
+  ela também assume sozinha quando a internet falhar.
 - `system`: voz do próprio sistema, funciona sem internet.
 - `command`: qualquer programa seu que transforme texto em WAV. O exemplo está no
   [README em inglês](README.md#voice-engines). Só clone uma voz com autorização da pessoa.
@@ -61,7 +66,7 @@ As configurações ficam em `~/.claude/voice-herald/config.json`.
 ## Privacidade
 
 No motor `edge`, a frase falada, que inclui o **título da sessão**, vai para o serviço de voz da
-Microsoft. Para manter tudo no seu computador, use `engine system`. O plugin lê a transcrição local
+Microsoft. Para manter tudo no seu computador, use `offline` ou `engine system`. O plugin lê a transcrição local
 da sessão apenas para achar o título e não envia telemetria.
 
 ## Licença

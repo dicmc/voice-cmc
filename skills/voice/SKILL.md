@@ -25,16 +25,17 @@ If `python` is not found, use `python3`. Put every value in quotes. Request: $AR
 | Quiet every night / cancel | `quiet "22:00-08:00"` / `quiet off` |
 | Only some events | `event stop off`, `event permission on` |
 | See voices / switch voice | `voices "pt-BR"` / `voice "pt-BR-AntonioNeural"` |
+| Deeper, butler-like / natural again | `effect butler` / `effect none` |
 | Louder, softer | `volume 70` (0 to 100) |
 | Faster, slower | `rate 10` (-50 to 100, percent) |
 | Language of the phrases | `language en` or `language pt` |
 | What the voice calls them | `name "Ana"` / `name off` |
 | A word sounds wrong | `pronounce "nginx = engine x"` |
-| Offline voice | `engine system` |
+| A voice that needs no internet | `offline` (downloads about 60 MB: ask first) |
 | Hear it | `test` or `say "text"` |
 | It is silent or failing | `doctor`, then `log` |
 
 - Switching voice without a name: run `voices`, offer three, let the user choose. `voice` speaks a
   sample first and keeps the old voice if the new one fails.
 - Changing the language: also pick a voice of that language.
-- Never install a package without asking. `doctor` prints the exact command to suggest.
+- Never install a package or download a voice without asking. `doctor` prints the exact command to suggest.

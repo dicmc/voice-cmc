@@ -72,6 +72,7 @@ li button{min-height:44px}
           <div class="grow"><label for="locale" data-t="locale"></label><select id="locale"></select></div>
           <div class="grow"><label for="voice" data-t="pick"></label><select id="voice"></select></div>
         </div>
+        <div class="gap"><label for="effect" data-t="style"></label><select id="effect"><option value="none" data-t="natural"></option><option value="butler" data-t="butler"></option></select></div>
         <div class="row gap"><button id="try" data-t="listen"></button><button id="use" class="main" data-t="use"></button></div>
       </section>
       <section>
@@ -132,9 +133,9 @@ li button{min-height:44px}
 const TOKEN="__TOKEN__", $=id=>document.getElementById(id);
 const TEXT={
 en:{on:"The voice is on",off:"The voice is off",quietNow:"The voice is paused",ready:"It will tell you when a session finishes or needs you.",offWhy:"Nothing will be spoken.",until:"Until {x}.",night:"Quiet hours",silentBy:"Quiet hours: {x}.",
-power:"Voice on or off",voice:"Voice",locale:"Language",pick:"Voice",listen:"Listen",use:"Use this voice",inUse:"In use",sound:"Sound",volume:"Volume",rate:"Speed",you:"You",name:"What the voice calls you",language:"Phrases in",words:"Words that sound wrong",written:"Written",spoken:"How it sounds",add:"Add",remove:"Remove",none:"No word corrected.",pause:"Pause",resume:"Speak again",nightOn:"Silent every day",from:"From",to:"To",when:"Speak when",stop:"A session finishes",permission:"A session needs permission",speak:"Try a sentence",text:"Text",sayIt:"Speak",last:"Last spoken",nothing:"Nothing spoken yet.",failed:"failed",saved:"Saved",talking:"Preparing the voice…",spoken2:"Done",gone:"The panel was closed. Open it again.",mine:"My voices",loading:"Loading voices…"},
+power:"Voice on or off",voice:"Voice",locale:"Language",pick:"Voice",listen:"Listen",use:"Use this voice",inUse:"In use",sound:"Sound",volume:"Volume",rate:"Speed",you:"You",name:"What the voice calls you",language:"Phrases in",words:"Words that sound wrong",written:"Written",spoken:"How it sounds",add:"Add",remove:"Remove",none:"No word corrected.",pause:"Pause",resume:"Speak again",nightOn:"Silent every day",from:"From",to:"To",when:"Speak when",stop:"A session finishes",permission:"A session needs permission",speak:"Try a sentence",text:"Text",sayIt:"Speak",last:"Last spoken",nothing:"Nothing spoken yet.",failed:"failed",saved:"Saved",talking:"Preparing the voice…",spoken2:"Done",gone:"The panel was closed. Open it again.",style:"Style",natural:"Natural",butler:"Butler",mine:"My voices",offline:"No internet needed",loading:"Loading voices…"},
 pt:{on:"A voz está ligada",off:"A voz está desligada",quietNow:"A voz está em pausa",ready:"Ela avisa quando uma sessão termina ou precisa de você.",offWhy:"Nada será falado.",until:"Até {x}.",night:"Horário de silêncio",silentBy:"Horário de silêncio: {x}.",
-power:"Ligar ou desligar a voz",voice:"Voz",locale:"Idioma",pick:"Voz",listen:"Ouvir",use:"Usar esta voz",inUse:"Em uso",sound:"Som",volume:"Volume",rate:"Velocidade",you:"Você",name:"Como a voz chama você",language:"Frases em",words:"Palavras que soam erradas",written:"Como se escreve",spoken:"Como se fala",add:"Adicionar",remove:"Remover",none:"Nenhuma palavra corrigida.",pause:"Pausar",resume:"Voltar a falar",nightOn:"Silêncio todo dia",from:"Das",to:"Até",when:"Falar quando",stop:"Uma sessão terminar",permission:"Uma sessão pedir permissão",speak:"Testar uma frase",text:"Texto",sayIt:"Falar",last:"Últimas falas",nothing:"Nada falado ainda.",failed:"falhou",saved:"Salvo",talking:"Preparando a voz…",spoken2:"Pronto",gone:"O painel foi fechado. Abra de novo.",mine:"Minhas vozes",loading:"Carregando vozes…"}};
+power:"Ligar ou desligar a voz",voice:"Voz",locale:"Idioma",pick:"Voz",listen:"Ouvir",use:"Usar esta voz",inUse:"Em uso",sound:"Som",volume:"Volume",rate:"Velocidade",you:"Você",name:"Como a voz chama você",language:"Frases em",words:"Palavras que soam erradas",written:"Como se escreve",spoken:"Como se fala",add:"Adicionar",remove:"Remover",none:"Nenhuma palavra corrigida.",pause:"Pausar",resume:"Voltar a falar",nightOn:"Silêncio todo dia",from:"Das",to:"Até",when:"Falar quando",stop:"Uma sessão terminar",permission:"Uma sessão pedir permissão",speak:"Testar uma frase",text:"Texto",sayIt:"Falar",last:"Últimas falas",nothing:"Nada falado ainda.",failed:"falhou",saved:"Salvo",talking:"Preparando a voz…",spoken2:"Pronto",gone:"O painel foi fechado. Abra de novo.",style:"Estilo",natural:"Natural",butler:"Mordomo",mine:"Minhas vozes",offline:"Sem internet",loading:"Carregando vozes…"}};
 let S=null, voices=[], T=TEXT.en, timer;
 function toast(msg,bad,stay){const t=$("toast");t.textContent=msg;t.className=bad?"bad":"";t.hidden=false;clearTimeout(timer);if(!stay)timer=setTimeout(()=>t.hidden=true,bad?6000:1800)}
 async function api(path,args){
@@ -160,7 +161,7 @@ function draw(){
   $("resume").hidden=!snoozed;
   for(const [k,f] of [["volume",v=>v+"%"],["rate",v=>(v>0?"+":"")+v+"%"]])if(idle($(k))){$(k).value=S[k];$(k+"-o").textContent=f(S[k])}
   if(idle($("name")))$("name").value=S.name;$("language").value=S.language;
-  $("e-stop").checked=S.events.stop;$("e-permission").checked=S.events.permission;
+  $("effect").value=S.effect;$("e-stop").checked=S.events.stop;$("e-permission").checked=S.events.permission;
   $("quiet").checked=!!S.quiet_hours;$("quiet-times").hidden=!S.quiet_hours;
   if(S.quiet_hours&&idle($("q1"))&&idle($("q2")))[$("q1").value,$("q2").value]=S.quiet_hours.split("-").map(x=>x.padStart(5,"0"));
   S.hidden.forEach(id=>{if($(id))$(id).hidden=true});
@@ -169,8 +170,8 @@ function draw(){
   fillUse()}
 function note(t){const li=document.createElement("li"),s=document.createElement("span");s.className="empty";s.textContent=t;li.append(s);return li}
 const opt=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;return o};
-function localeOf(v){return v.locale||"mine"}
-function localeName(c){if(c==="mine")return T.mine;try{return new Intl.DisplayNames([S.language],{type:"language"}).of(c)}catch{return c}}
+function localeOf(v){return v.group||v.locale||"mine"}
+function localeName(c){if(c==="mine")return T.mine;if(c==="offline")return T.offline;try{return new Intl.DisplayNames([S.language],{type:"language"}).of(c)}catch{return c}}
 function fillVoices(keep){
   const here=voices.filter(v=>localeOf(v)===$("locale").value);
   $("voice").replaceChildren(...here.map(v=>opt(v.id,v.label+(v.gender?" ("+(v.gender==="Male"?"♂":"♀")+")":""))));
@@ -180,7 +181,7 @@ async function loadVoices(){
   $("voice").replaceChildren(opt("",T.loading));
   try{voices=await api("/api/voices")}catch(e){return toast(e.message,true)}
   if(!voices.some(v=>v.id===S.voice))voices.unshift({id:S.voice,label:S.voice});
-  const codes=[...new Set(voices.map(localeOf))].sort((a,b)=>(b==="mine")-(a==="mine")||localeName(a).localeCompare(localeName(b)));
+  const top=c=>c==="mine"?2:c==="offline"?1:0,codes=[...new Set(voices.map(localeOf))].sort((a,b)=>top(b)-top(a)||localeName(a).localeCompare(localeName(b)));
   $("locale").replaceChildren(...codes.map(c=>opt(c,localeName(c))));
   $("locale").value=localeOf(voices.find(v=>v.id===S.voice));fillVoices(S.voice)}
 $("power").onchange=e=>send(e.target.checked?"on":"off");
@@ -189,6 +190,7 @@ $("try").onclick=e=>talk(e.target,"try",$("voice").value);
 $("use").onclick=e=>talk(e.target,"voice",$("voice").value);
 $("volume").oninput=e=>$("volume-o").textContent=e.target.value+"%";
 $("rate").oninput=e=>$("rate-o").textContent=(e.target.value>0?"+":"")+e.target.value+"%";
+$("effect").onchange=e=>send("effect",e.target.value);
 $("volume").onchange=e=>send("volume",e.target.value);$("rate").onchange=e=>send("rate",e.target.value);
 $("name").onchange=e=>send("name",e.target.value.trim()||"off");
 $("language").onchange=async e=>{await send("language",e.target.value);loadVoices()};

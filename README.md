@@ -38,6 +38,8 @@ Run `/voice-herald:voice panel` to open a settings page in your browser, use the
 | `/voice-herald:voice event stop off` | Only speaks for permission requests |
 | `/voice-herald:voice voices en-GB` | Lists voices |
 | `/voice-herald:voice voice en-GB-RyanNeural` | Switches voice, after playing a sample |
+| `/voice-herald:voice offline` | Downloads and uses a voice that needs no internet |
+| `/voice-herald:voice effect butler` | Deeper, butler-like voice (`effect none` to undo) |
 | `/voice-herald:voice volume 60` | Volume, 0 to 100 |
 | `/voice-herald:voice rate 10` | Speed, -50 to 100 percent |
 | `/voice-herald:voice language pt` | Language of the phrases: `en` or `pt` |
@@ -52,8 +54,19 @@ Settings live in `~/.claude/voice-herald/config.json`.
 | Engine | Quality | Needs internet | Notes |
 |---|---|---|---|
 | `edge` (default) | Natural | Yes | Free, through [edge-tts](https://github.com/rany2/edge-tts) |
+| `piper` | Good | No | Runs on your machine; `/voice-herald:voice offline` downloads a 60 MB voice |
 | `system` | Basic | No | Windows, macOS `say`, or `espeak-ng` on Linux |
 | `command` | Yours | Depends | Any program that turns text into a WAV file |
+
+The offline voice is optional and is not stored in this repository:
+
+```bash
+python -m pip install piper-tts
+```
+
+Then run `/voice-herald:voice offline`. Once installed, it also takes over whenever the internet
+fails. [Piper](https://github.com/OHF-Voice/piper1-gpl) is a separate program under the GPL, and
+each [voice](https://rhasspy.github.io/piper-samples) has its own license.
 
 To use your own text-to-speech program, edit `config.json`:
 
@@ -73,7 +86,7 @@ Only clone a voice when you have permission from the person it belongs to.
 ## Privacy
 
 With the `edge` engine, the spoken sentence, which includes the **session title**, is sent to
-Microsoft's speech service. Use `engine system` to keep everything on your machine. The plugin reads
+Microsoft's speech service. Use `offline` or `engine system` to keep everything on your machine. The plugin reads
 the local session transcript only to find its title, and sends no telemetry.
 
 ## How it works
