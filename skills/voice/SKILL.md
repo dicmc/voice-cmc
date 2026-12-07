@@ -18,6 +18,7 @@ If `python` is not found, use `python3`. Put every value in quotes. Request: $AR
 
 | The user wants | Command |
 |---|---|
+| A screen, menu or panel to change things | `panel` (run in the background; it opens the browser) |
 | Current state | `status` |
 | Turn on / turn off | `on` / `off` |
 | Quiet for a while / end it | `snooze "2h"` / `snooze end` |

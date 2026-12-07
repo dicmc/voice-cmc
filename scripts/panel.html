@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice</title>
+<style nonce="__NONCE__">
+:root{--bg:#f3f5f4;--card:#fff;--ink:#14201c;--soft:#586761;--line:#d5dcd9;--on:#0b7a53;--on-ink:#fff;--off:#8d4a12;--bad:#a8261c;--track:#c3ccc8}
+@media(prefers-color-scheme:dark){:root{--bg:#111715;--card:#1a2220;--ink:#e9efec;--soft:#9fb0a9;--line:#303c38;--on:#3ecf95;--on-ink:#06251a;--off:#f0a868;--bad:#ff8f85;--track:#43514c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 72px}
+header{display:flex;align-items:center;gap:20px;padding:8px 0 24px}
+h1{font-size:30px;line-height:1.15;margin:0;font-weight:650;letter-spacing:-.01em}
+header p{margin:4px 0 0;color:var(--soft)}
+header>div{flex:1;min-width:0}
+h2{font-size:17px;margin:0 0 14px;font-weight:650}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.col{display:grid;gap:16px;min-width:0}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer}
+button:hover{border-color:var(--soft)}
+button.main{background:var(--on);border-color:var(--on);color:var(--on-ink);font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+input[type=text],input[type=time],select{min-height:44px;width:100%;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-width:0}
+option{background:var(--card);color:var(--ink)}
+label{display:block;color:var(--soft);font-size:14px;margin-bottom:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.row>.grow{flex:1;min-width:110px}
+.gap{margin-top:14px}
+.switch{appearance:none;flex:none;width:52px;height:30px;border-radius:15px;background:var(--track);position:relative;cursor:pointer;margin:0;transition:background .15s}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch:checked{background:var(--on)}
+.switch:checked::after{transform:translateX(22px)}
+#power{width:88px;height:48px;border-radius:24px}
+#power::after{top:6px;left:6px;width:36px;height:36px}
+#power:checked::after{transform:translateX(40px)}
+.check{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;color:var(--ink);font-size:16px;margin:0;cursor:pointer}
+.check+.check{border-top:1px solid var(--line)}
+input[type=range]{width:100%;height:32px;accent-color:var(--on);margin:0}
+.slide{display:flex;justify-content:space-between;color:var(--soft);font-size:14px}
+.slide output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+ul{list-style:none;margin:0;padding:0}
+li{padding:9px 0;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;overflow-wrap:anywhere}
+li:first-child{border-top:0}
+li span:first-child{flex:1;min-width:0}
+li small{color:var(--soft);flex:none;font-variant-numeric:tabular-nums}
+li .bad{color:var(--bad)}
+li button{min-height:44px}
+.empty{color:var(--soft);margin:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px}
+#toast.bad{background:var(--bad);color:var(--bg)}
+.quiet h1{color:var(--off)}
+[hidden]{display:none!important}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}h1{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header id="head">
+    <div><h1 id="title" aria-live="polite">…</h1><p id="why"></p></div>
+    <input type="checkbox" role="switch" class="switch" id="power" data-aria="power">
+  </header>
+  <div class="grid">
+    <div class="col">
+      <section id="s-voice">
+        <h2 data-t="voice"></h2>
+        <div class="row">
+          <div class="grow"><label for="locale" data-t="locale"></label><select id="locale"></select></div>
+          <div class="grow"><label for="voice" data-t="pick"></label><select id="voice"></select></div>
+        </div>
+        <div class="row gap"><button id="try" data-t="listen"></button><button id="use" class="main" data-t="use"></button></div>
+      </section>
+      <section>
+        <h2 data-t="sound"></h2>
+        <div class="slide"><label for="volume" data-t="volume"></label><output id="volume-o"></output></div>
+        <input type="range" id="volume" min="0" max="100" step="5">
+        <div class="slide gap"><label for="rate" data-t="rate"></label><output id="rate-o"></output></div>
+        <input type="range" id="rate" min="-50" max="100" step="5">
+      </section>
+      <section id="s-you">
+        <h2 data-t="you"></h2>
+        <div class="row">
+          <div class="grow"><label for="name" data-t="name"></label><input type="text" id="name" maxlength="40"></div>
+          <div class="grow"><label for="language" data-t="language"></label><select id="language"><option value="en">English</option><option value="pt">Português</option></select></div>
+        </div>
+      </section>
+      <section>
+        <h2 data-t="words"></h2>
+        <form class="row" id="word-form">
+          <div class="grow"><label for="word" data-t="written"></label><input type="text" id="word" maxlength="60"></div>
+          <div class="grow"><label for="sound" data-t="spoken"></label><input type="text" id="sound" maxlength="80"></div>
+          <button data-t="add"></button>
+        </form>
+        <ul id="words" class="gap"></ul>
+      </section>
+    </div>
+    <div class="col">
+      <section>
+        <h2 data-t="pause"></h2>
+        <div class="row" id="snoozes">
+          <button data-snooze="30m">30 min</button><button data-snooze="1h">1 h</button><button data-snooze="2h">2 h</button><button data-snooze="4h">4 h</button>
+          <button id="resume" class="main" data-t="resume"></button>
+        </div>
+      </section>
+      <section>
+        <h2 data-t="night"></h2>
+        <label class="check"><span data-t="nightOn"></span><input type="checkbox" role="switch" class="switch" id="quiet"></label>
+        <div class="row gap" id="quiet-times">
+          <div class="grow"><label for="q1" data-t="from"></label><input type="time" id="q1"></div>
+          <div class="grow"><label for="q2" data-t="to"></label><input type="time" id="q2"></div>
+        </div>
+      </section>
+      <section>
+        <h2 data-t="when"></h2>
+        <label class="check"><span data-t="stop"></span><input type="checkbox" role="switch" class="switch" id="e-stop"></label>
+        <label class="check"><span data-t="permission"></span><input type="checkbox" role="switch" class="switch" id="e-permission"></label>
+      </section>
+      <section>
+        <h2 data-t="speak"></h2>
+        <form class="row" id="say-form"><div class="grow"><label for="say" data-t="text"></label><input type="text" id="say" maxlength="300"></div><button data-t="sayIt"></button></form>
+      </section>
+      <section><h2 data-t="last"></h2><ul id="history"></ul></section>
+    </div>
+  </div>
+</main>
+<div id="toast" role="status" hidden></div>
+<script nonce="__NONCE__">
+const TOKEN="__TOKEN__", $=id=>document.getElementById(id);
+const TEXT={
+en:{on:"The voice is on",off:"The voice is off",quietNow:"The voice is paused",ready:"It will tell you when a session finishes or needs you.",offWhy:"Nothing will be spoken.",until:"Until {x}.",night:"Quiet hours",silentBy:"Quiet hours: {x}.",
+power:"Voice on or off",voice:"Voice",locale:"Language",pick:"Voice",listen:"Listen",use:"Use this voice",inUse:"In use",sound:"Sound",volume:"Volume",rate:"Speed",you:"You",name:"What the voice calls you",language:"Phrases in",words:"Words that sound wrong",written:"Written",spoken:"How it sounds",add:"Add",remove:"Remove",none:"No word corrected.",pause:"Pause",resume:"Speak again",nightOn:"Silent every day",from:"From",to:"To",when:"Speak when",stop:"A session finishes",permission:"A session needs permission",speak:"Try a sentence",text:"Text",sayIt:"Speak",last:"Last spoken",nothing:"Nothing spoken yet.",failed:"failed",saved:"Saved",talking:"Preparing the voice…",spoken2:"Done",gone:"The panel was closed. Open it again.",mine:"My voices",loading:"Loading voices…"},
+pt:{on:"A voz está ligada",off:"A voz está desligada",quietNow:"A voz está em pausa",ready:"Ela avisa quando uma sessão termina ou precisa de você.",offWhy:"Nada será falado.",until:"Até {x}.",night:"Horário de silêncio",silentBy:"Horário de silêncio: {x}.",
+power:"Ligar ou desligar a voz",voice:"Voz",locale:"Idioma",pick:"Voz",listen:"Ouvir",use:"Usar esta voz",inUse:"Em uso",sound:"Som",volume:"Volume",rate:"Velocidade",you:"Você",name:"Como a voz chama você",language:"Frases em",words:"Palavras que soam erradas",written:"Como se escreve",spoken:"Como se fala",add:"Adicionar",remove:"Remover",none:"Nenhuma palavra corrigida.",pause:"Pausar",resume:"Voltar a falar",nightOn:"Silêncio todo dia",from:"Das",to:"Até",when:"Falar quando",stop:"Uma sessão terminar",permission:"Uma sessão pedir permissão",speak:"Testar uma frase",text:"Texto",sayIt:"Falar",last:"Últimas falas",nothing:"Nada falado ainda.",failed:"falhou",saved:"Salvo",talking:"Preparando a voz…",spoken2:"Pronto",gone:"O painel foi fechado. Abra de novo.",mine:"Minhas vozes",loading:"Carregando vozes…"}};
+let S=null, voices=[], T=TEXT.en, timer;
+function toast(msg,bad,stay){const t=$("toast");t.textContent=msg;t.className=bad?"bad":"";t.hidden=false;clearTimeout(timer);if(!stay)timer=setTimeout(()=>t.hidden=true,bad?6000:1800)}
+async function api(path,args){
+  const o={headers:{"X-Token":TOKEN}};
+  if(args){o.method="POST";o.body=JSON.stringify({args})}
+  let r;try{r=await fetch(path,o)}catch{throw new Error(T.gone)}
+  const d=await r.json();if(!r.ok)throw new Error(d.error);return d}
+async function send(...args){try{S=await api("/api/cmd",args);draw();toast(T.saved)}catch(e){toast(e.message,true);refresh()}}
+async function talk(btn,...args){btn.disabled=true;toast(T.talking,false,true);
+  try{S=await api("/api/cmd",args);draw();toast(T.spoken2)}catch(e){toast(e.message,true)}finally{btn.disabled=false;fillUse()}}
+async function refresh(){try{S=await api("/api/state");draw()}catch(e){toast(e.message,true,true)}}
+const idle=el=>document.activeElement!==el;
+const clock=ts=>new Date(ts*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+function draw(){
+  T=TEXT[S.language]||TEXT.en;document.documentElement.lang=S.language;document.title=T.voice;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T[e.dataset.t]);
+  $("power").setAttribute("aria-label",T.power);
+  const snoozed=S.snooze_until>S.now;
+  const off=!S.enabled||(S.quiet_reason&&/off|MUDO/i.test(S.quiet_reason));
+  $("power").checked=!off;$("head").className=S.quiet_reason?"quiet":"";
+  $("title").textContent=off?T.off:S.quiet_reason?T.quietNow:T.on;
+  $("why").textContent=off?T.offWhy:snoozed?T.until.replace("{x}",clock(S.snooze_until)):S.quiet_reason?T.silentBy.replace("{x}",S.quiet_hours.replace("-"," – ")):T.ready;
+  $("resume").hidden=!snoozed;
+  for(const [k,f] of [["volume",v=>v+"%"],["rate",v=>(v>0?"+":"")+v+"%"]])if(idle($(k))){$(k).value=S[k];$(k+"-o").textContent=f(S[k])}
+  if(idle($("name")))$("name").value=S.name;$("language").value=S.language;
+  $("e-stop").checked=S.events.stop;$("e-permission").checked=S.events.permission;
+  $("quiet").checked=!!S.quiet_hours;$("quiet-times").hidden=!S.quiet_hours;
+  if(S.quiet_hours&&idle($("q1"))&&idle($("q2")))[$("q1").value,$("q2").value]=S.quiet_hours.split("-").map(x=>x.padStart(5,"0"));
+  S.hidden.forEach(id=>{if($(id))$(id).hidden=true});
+  const w=Object.entries(S.pronunciations);$("words").replaceChildren(...(w.length?w.map(([a,b])=>{const li=document.createElement("li"),s=document.createElement("span"),x=document.createElement("button");s.textContent=a+" → "+b;x.textContent=T.remove;x.onclick=()=>send("pronounce",a+" =");li.append(s,x);return li}):[note(T.none)]));
+  $("history").replaceChildren(...(S.history.length?S.history.map(h=>{const li=document.createElement("li"),s=document.createElement("span"),m=document.createElement("small");const ok=(h.result||"").toLowerCase()==="ok";s.textContent=(h.text||"")+(ok?"":" ("+T.failed+")");if(!ok)s.className="bad";m.textContent=(h.when||"").slice(-5);li.append(s,m);return li}):[note(T.nothing)]));
+  fillUse()}
+function note(t){const li=document.createElement("li"),s=document.createElement("span");s.className="empty";s.textContent=t;li.append(s);return li}
+const opt=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;return o};
+function localeOf(v){return v.locale||"mine"}
+function localeName(c){if(c==="mine")return T.mine;try{return new Intl.DisplayNames([S.language],{type:"language"}).of(c)}catch{return c}}
+function fillVoices(keep){
+  const here=voices.filter(v=>localeOf(v)===$("locale").value);
+  $("voice").replaceChildren(...here.map(v=>opt(v.id,v.label+(v.gender?" ("+(v.gender==="Male"?"♂":"♀")+")":""))));
+  if(here.some(v=>v.id===keep))$("voice").value=keep;fillUse()}
+function fillUse(){const mine=S&&$("voice").value===S.voice;$("use").disabled=mine||!$("voice").value;$("use").textContent=mine?T.inUse:T.use}
+async function loadVoices(){
+  $("voice").replaceChildren(opt("",T.loading));
+  try{voices=await api("/api/voices")}catch(e){return toast(e.message,true)}
+  if(!voices.some(v=>v.id===S.voice))voices.unshift({id:S.voice,label:S.voice});
+  const codes=[...new Set(voices.map(localeOf))].sort((a,b)=>(b==="mine")-(a==="mine")||localeName(a).localeCompare(localeName(b)));
+  $("locale").replaceChildren(...codes.map(c=>opt(c,localeName(c))));
+  $("locale").value=localeOf(voices.find(v=>v.id===S.voice));fillVoices(S.voice)}
+$("power").onchange=e=>send(e.target.checked?"on":"off");
+$("locale").onchange=()=>fillVoices(S.voice);$("voice").onchange=fillUse;
+$("try").onclick=e=>talk(e.target,"try",$("voice").value);
+$("use").onclick=e=>talk(e.target,"voice",$("voice").value);
+$("volume").oninput=e=>$("volume-o").textContent=e.target.value+"%";
+$("rate").oninput=e=>$("rate-o").textContent=(e.target.value>0?"+":"")+e.target.value+"%";
+$("volume").onchange=e=>send("volume",e.target.value);$("rate").onchange=e=>send("rate",e.target.value);
+$("name").onchange=e=>send("name",e.target.value.trim()||"off");
+$("language").onchange=async e=>{await send("language",e.target.value);loadVoices()};
+document.querySelectorAll("[data-snooze]").forEach(b=>b.onclick=()=>send("snooze",b.dataset.snooze));
+$("resume").onclick=()=>send("snooze","end");
+$("quiet").onchange=e=>send("quiet",e.target.checked?"22:00-08:00":"off");
+const times=()=>{if($("q1").value&&$("q2").value)send("quiet",$("q1").value+"-"+$("q2").value)};$("q1").onchange=times;$("q2").onchange=times;
+for(const k of ["stop","permission"])$("e-"+k).onchange=e=>send("event",k,e.target.checked?"on":"off");
+$("word-form").onsubmit=async e=>{e.preventDefault();const a=$("word").value.replace(/=/g,"").trim(),b=$("sound").value.trim();if(!a||!b)return;await send("pronounce",a+" = "+b);e.target.reset()};
+$("say-form").onsubmit=e=>{e.preventDefault();const t=$("say").value.trim();if(t)talk(e.submitter||e.target.querySelector("button"),"say",t)};
+refresh().then(()=>S&&loadVoices());setInterval(refresh,15000);
+</script>
+</body>
+</html>

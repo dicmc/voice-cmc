@@ -27,7 +27,7 @@ Start a new session and try `/voice-herald:voice test`.
 
 ## Control the voice
 
-Use the command, or just ask Claude ("mute the voice for two hours").
+Run `/voice-herald:voice panel` to open a settings page in your browser, use the commands below, or just ask Claude ("mute the voice for two hours").
 
 | Command | What it does |
 |---|---|

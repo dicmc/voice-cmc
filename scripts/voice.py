@@ -337,6 +337,7 @@ def run_hook(stdin_text: str) -> None:
 # ---------------------------------------------------------------- commands
 
 HELP = """voice-herald commands
+  panel                      open the settings page in the browser
   status                     what is on, which voice, why it is quiet
   on | off                   turn every announcement on or off
   snooze 30m | 2h | end      stay quiet for a while
@@ -448,8 +449,10 @@ def cli(args: list) -> str:
         ok, error = speak(new, phrase(new, "test"))  # a voice that cannot speak is never saved
         if not ok:
             raise SystemExit(f"kept {cfg['voice']}: {error}")
-        cfg.update(new)
-        return saved(f"Voice: {cfg['voice']}")
+        cfg = load_config()  # the sample takes seconds; keep anything changed meanwhile
+        cfg.update(voice=new["voice"], engine=new["engine"])
+        save_config(cfg)
+        return f"Voice: {cfg['voice']}"
     if cmd == "engine":
         if need() not in ("edge", "system", "command"):
             raise SystemExit("use: engine edge|system|command")
@@ -513,8 +516,13 @@ def main() -> None:
         if not silent_reason(cfg, args[1]):
             speak(cfg, phrase(cfg, args[1], args[2]))
         return
+    if args[:1] == ["panel"]:
+        import panel
+        panel.run(open_browser="--no-open" not in args)
+        return
     print(cli(args))
 
 
 if __name__ == "__main__":
+    sys.modules["voice"] = sys.modules["__main__"]  # panel.py imports this same module
     main()

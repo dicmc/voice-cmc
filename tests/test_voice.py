@@ -184,3 +184,53 @@ def test_edge_tts_from_another_python_is_found(monkeypatch):
     monkeypatch.setattr(voice.importlib.util, "find_spec", lambda name: None)
     monkeypatch.setattr(voice.shutil, "which", lambda name: "/bin/edge-tts" if name == "edge-tts" else None)
     assert voice.edge_command() == ["/bin/edge-tts"]
+
+
+# ------------------------------------------------------------ panel
+
+@pytest.fixture
+def panel_server():
+    import threading
+
+    import panel
+    server = panel.make_server(panel.Panel(), "secret")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+    def call(path, body=None, token="secret", host=None):
+        import http.client
+        con = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+        headers = {"X-Token": token, **({"Host": host} if host else {})}
+        con.request("POST" if body is not None else "GET", path, body, headers)
+        answer = con.getresponse()
+        return answer.status, answer.read().decode("utf-8")
+    yield call
+    server.shutdown()
+    server.server_close()
+
+
+def test_panel_needs_the_token_and_a_local_host(panel_server):
+    body = json.dumps({"args": ["off"]})
+    assert panel_server("/?k=wrong")[0] == 403
+    assert panel_server("/api/state", token="wrong")[0] == 403
+    assert panel_server("/api/cmd", body, token="")[0] == 403
+    assert panel_server("/api/cmd", body, host="evil.example")[0] == 403
+    assert voice.load_config()["enabled"] is True
+    assert panel_server("/?k=secret")[0] == 200
+
+
+def test_panel_changes_settings(panel_server):
+    status, text = panel_server("/api/cmd", json.dumps({"args": ["volume", "40"]}))
+    assert status == 200 and json.loads(text)["volume"] == 40
+    assert voice.load_config()["volume"] == 40
+
+
+def test_panel_reports_bad_values(panel_server):
+    assert panel_server("/api/cmd", json.dumps({"args": ["volume", "400"]}))[0] == 422
+    for bad in ("", "x", "[]", '{"args": []}', '{"args": [1]}'):
+        assert panel_server("/api/cmd", bad)[0] == 400
+
+
+def test_panel_cannot_choose_which_program_runs(panel_server):
+    for verb in ("engine", "doctor", "command", "_say"):
+        assert panel_server("/api/cmd", json.dumps({"args": [verb, "command"]}))[0] == 400
+    assert "command" not in json.loads(panel_server("/api/state")[1])

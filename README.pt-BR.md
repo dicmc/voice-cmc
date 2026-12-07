@@ -32,7 +32,7 @@ Abra uma sessão nova e configure em português:
 
 ## Controle da voz
 
-Use o comando ou peça ao Claude ("silencia a voz por duas horas").
+Rode `/voice-herald:voice panel` para abrir a tela de ajustes no navegador, use os comandos abaixo ou peça ao Claude ("silencia a voz por duas horas").
 
 | Comando | O que faz |
 |---|---|
