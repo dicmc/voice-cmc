@@ -1,0 +1,69 @@
+# voice-herald
+
+[English](README.md)
+
+Plugin do Claude Code que fala, em voz alta, qual sessão terminou e qual precisa da sua autorização.
+Feito para quem trabalha com várias sessões ao mesmo tempo e perde as notificações.
+
+> "Ana, a sessão página de checkout ficou pronta."
+
+## Instalação
+
+Você precisa do Claude Code, do Python 3.10 ou mais novo e de um tocador de áudio (o `ffplay`, que vem
+no [FFmpeg](https://ffmpeg.org/download.html), ou o `mpv`; o macOS já tem um).
+
+```bash
+python -m pip install edge-tts
+```
+
+Depois, dentro do Claude Code:
+
+```
+/plugin marketplace add dicmc/voice-herald
+/plugin install voice-herald@voice-herald
+```
+
+Abra uma sessão nova e configure em português:
+
+```
+/voice-herald:voice language pt
+/voice-herald:voice voice pt-BR-AntonioNeural
+```
+
+## Controle da voz
+
+Use o comando ou peça ao Claude ("silencia a voz por duas horas").
+
+| Comando | O que faz |
+|---|---|
+| `/voice-herald:voice status` | Mostra o que está ligado e por que está quieta |
+| `/voice-herald:voice off` / `on` | Desliga ou liga tudo |
+| `/voice-herald:voice snooze 2h` | Pausa por um tempo (`snooze end` encerra) |
+| `/voice-herald:voice quiet 22:00-08:00` | Horário de silêncio diário (`quiet off`) |
+| `/voice-herald:voice event stop off` | Só fala quando há pedido de permissão |
+| `/voice-herald:voice voices pt-BR` | Lista as vozes |
+| `/voice-herald:voice voice pt-BR-AntonioNeural` | Troca a voz, tocando uma amostra antes |
+| `/voice-herald:voice volume 60` | Volume, de 0 a 100 |
+| `/voice-herald:voice rate 10` | Velocidade, de -50 a 100 por cento |
+| `/voice-herald:voice name Ana` | Como a voz chama você |
+| `/voice-herald:voice pronounce nginx = engine x` | Corrige a pronúncia de uma palavra |
+| `/voice-herald:voice doctor` | Descobre o que falta instalar |
+
+As configurações ficam em `~/.claude/voice-herald/config.json`.
+
+## Motores de voz
+
+- `edge` (padrão): natural e grátis, precisa de internet.
+- `system`: voz do próprio sistema, funciona sem internet.
+- `command`: qualquer programa seu que transforme texto em WAV. O exemplo está no
+  [README em inglês](README.md#voice-engines). Só clone uma voz com autorização da pessoa.
+
+## Privacidade
+
+No motor `edge`, a frase falada, que inclui o **título da sessão**, vai para o serviço de voz da
+Microsoft. Para manter tudo no seu computador, use `engine system`. O plugin lê a transcrição local
+da sessão apenas para achar o título e não envia telemetria.
+
+## Licença
+
+[MIT](LICENSE).

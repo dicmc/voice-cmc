@@ -1,0 +1,12 @@
+{
+  "name": "voice-herald",
+  "owner": { "name": "Cid Corrêa", "url": "https://github.com/dicmc" },
+  "metadata": { "description": "Spoken notifications for Claude Code" },
+  "plugins": [
+    {
+      "name": "voice-herald",
+      "source": "./",
+      "description": "Spoken notifications for Claude Code sessions, with full control of the voice."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+# voice-herald
+
+[Português](README.pt-BR.md)
+
+A Claude Code plugin that says, out loud, which session finished and which one needs your permission.
+Made for people who run several sessions at once and miss the notifications.
+
+> "Ana, checkout page is ready."
+
+## Install
+
+Requirements: Claude Code, Python 3.10 or newer, and an audio player (`ffplay` from
+[FFmpeg](https://ffmpeg.org/download.html) or `mpv`; macOS already has one).
+
+```bash
+python -m pip install edge-tts
+```
+
+Then, inside Claude Code:
+
+```
+/plugin marketplace add dicmc/voice-herald
+/plugin install voice-herald@voice-herald
+```
+
+Start a new session and try `/voice-herald:voice test`.
+
+## Control the voice
+
+Use the command, or just ask Claude ("mute the voice for two hours").
+
+| Command | What it does |
+|---|---|
+| `/voice-herald:voice status` | Shows what is on and why it is quiet |
+| `/voice-herald:voice off` / `on` | Turns everything off or on |
+| `/voice-herald:voice snooze 2h` | Stays quiet for a while (`snooze end` to stop) |
+| `/voice-herald:voice quiet 22:00-08:00` | Quiet hours every day (`quiet off`) |
+| `/voice-herald:voice event stop off` | Only speaks for permission requests |
+| `/voice-herald:voice voices en-GB` | Lists voices |
+| `/voice-herald:voice voice en-GB-RyanNeural` | Switches voice, after playing a sample |
+| `/voice-herald:voice volume 60` | Volume, 0 to 100 |
+| `/voice-herald:voice rate 10` | Speed, -50 to 100 percent |
+| `/voice-herald:voice language pt` | Language of the phrases: `en` or `pt` |
+| `/voice-herald:voice name Ana` | What the voice calls you |
+| `/voice-herald:voice pronounce nginx = engine x` | Fixes how a word sounds |
+| `/voice-herald:voice doctor` | Finds what is missing |
+
+Settings live in `~/.claude/voice-herald/config.json`.
+
+## Voice engines
+
+| Engine | Quality | Needs internet | Notes |
+|---|---|---|---|
+| `edge` (default) | Natural | Yes | Free, through [edge-tts](https://github.com/rany2/edge-tts) |
+| `system` | Basic | No | Windows, macOS `say`, or `espeak-ng` on Linux |
+| `command` | Yours | Depends | Any program that turns text into a WAV file |
+
+To use your own text-to-speech program, edit `config.json`:
+
+```json
+{
+  "engine": "command",
+  "voice": "my-voice",
+  "command": ["my-tts", "--voice", "{voice}", "--text", "{text}", "--out", "{out}"],
+  "health_url": "http://127.0.0.1:3900/health",
+  "fallback_voice": "en-US-GuyNeural"
+}
+```
+
+`health_url` is optional: when it does not answer, the fallback voice speaks instead.
+Only clone a voice when you have permission from the person it belongs to.
+
+## Privacy
+
+With the `edge` engine, the spoken sentence, which includes the **session title**, is sent to
+Microsoft's speech service. Use `engine system` to keep everything on your machine. The plugin reads
+the local session transcript only to find its title, and sends no telemetry.
+
+## How it works
+
+Two Claude Code hooks, `Stop` and `Notification`, call `scripts/voice.py hook`. It checks your
+settings, starts the speech in the background and returns at once, so Claude never waits. A lock file
+keeps two sessions from talking over each other.
+
+## Troubleshooting
+
+- **Silent:** run `doctor`, then `status` (it may be snoozed or in quiet hours).
+- **Speaks twice:** you have another notification hook in `settings.json`; remove one.
+- **Wrong word:** use `pronounce`.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under [MIT](LICENSE).

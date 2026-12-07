@@ -1,0 +1,10 @@
+{
+  "name": "voice-herald",
+  "version": "0.1.0",
+  "description": "Claude Code tells you out loud which session finished or needs your permission. Turn it on or off, snooze it, set quiet hours and pick the voice.",
+  "author": { "name": "Cid Corrêa", "url": "https://github.com/dicmc" },
+  "homepage": "https://github.com/dicmc/voice-herald",
+  "repository": "https://github.com/dicmc/voice-herald",
+  "license": "MIT",
+  "keywords": ["voice", "tts", "notifications", "hooks", "accessibility"]
+}

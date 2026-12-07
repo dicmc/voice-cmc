@@ -1,0 +1,172 @@
+import io
+import json
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import voice  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def isolated_home(tmp_path, monkeypatch):
+    monkeypatch.setenv("VOICE_HERALD_HOME", str(tmp_path))
+    return tmp_path
+
+
+@pytest.fixture
+def spawned(monkeypatch):
+    calls = []
+    monkeypatch.setattr(voice.subprocess, "Popen", lambda cmd, **kw: calls.append(cmd))
+    return calls
+
+
+def hook(**data):
+    voice.run_hook(json.dumps(data))
+
+
+def test_finished_session_is_announced(spawned):
+    hook(hook_event_name="Stop", cwd="/work/shop")
+    assert spawned[0][-2:] == ["stop", "shop"]
+
+
+def test_permission_is_announced_but_idle_reminder_is_not(spawned):
+    hook(hook_event_name="Notification", notification_type="idle_prompt", message="waiting", cwd="/a")
+    assert spawned == []
+    hook(hook_event_name="Notification", notification_type="permission_prompt", cwd="/a")
+    hook(hook_event_name="Notification", message="Claude needs your permission to use Bash", cwd="/a")
+    assert [c[-2] for c in spawned] == ["permission", "permission"]
+
+
+@pytest.mark.parametrize("text", ["", "not json", "[]", "null", "{}"])
+def test_bad_hook_input_is_ignored(spawned, text):
+    voice.run_hook(text)
+    assert spawned == []
+
+
+def test_off_and_on(spawned):
+    voice.cli(["off"])
+    hook(hook_event_name="Stop", cwd="/a")
+    assert spawned == []
+    voice.cli(["on"])
+    hook(hook_event_name="Stop", cwd="/a")
+    assert len(spawned) == 1
+
+
+def test_snooze_silences_then_ends(spawned):
+    voice.cli(["snooze", "2h"])
+    assert 7100 < voice.load_config()["snooze_until"] - time.time() <= 7200
+    hook(hook_event_name="Stop", cwd="/a")
+    assert spawned == []
+    voice.cli(["snooze", "end"])
+    assert voice.silent_reason(voice.load_config()) == ""
+
+
+def test_one_event_can_be_off(spawned):
+    voice.cli(["event", "stop", "off"])
+    hook(hook_event_name="Stop", cwd="/a")
+    hook(hook_event_name="Notification", notification_type="permission_prompt", cwd="/a")
+    assert [c[-2] for c in spawned] == ["permission"]
+
+
+@pytest.mark.parametrize("hour,quiet", [(23, True), (3, True), (8, False), (12, False), (22, True)])
+def test_quiet_hours_cross_midnight(hour, quiet):
+    assert voice.in_quiet_hours("22:00-08:00", datetime(2026, 1, 1, hour)) is quiet
+
+
+def test_voice_that_cannot_speak_is_not_saved(monkeypatch):
+    before = voice.load_config()["voice"]
+    monkeypatch.setattr(voice, "play", lambda cfg, text: (False, "nope"))
+    with pytest.raises(SystemExit):
+        voice.cli(["voice", "xx-XX-NobodyNeural"])
+    assert voice.load_config()["voice"] == before
+
+
+def test_switch_voice(monkeypatch):
+    monkeypatch.setattr(voice, "play", lambda cfg, text: (True, ""))
+    voice.cli(["engine", "system"])
+    voice.cli(["voice", "pt-BR-AntonioNeural"])
+    cfg = voice.load_config()
+    assert (cfg["voice"], cfg["engine"]) == ("pt-BR-AntonioNeural", "edge")
+
+
+@pytest.mark.parametrize("args", [["volume", "101"], ["volume", "loud"], ["rate", "-51"], ["snooze", "soon"],
+                                  ["quiet", "25:00-08:00"], ["quiet", "x"], ["event", "stop"], ["volume"],
+                                  ["language", "xx"], ["engine", "magic"], ["nonsense"]])
+def test_bad_values_are_refused_and_change_nothing(args):
+    with pytest.raises(SystemExit):
+        voice.cli(args)
+    assert voice.load_config() == voice.DEFAULTS
+
+
+def test_broken_config_falls_back_to_defaults(isolated_home):
+    (isolated_home / "config.json").write_text("{oops", encoding="utf-8")
+    assert voice.load_config() == voice.DEFAULTS
+
+
+def test_title_comes_from_the_transcript(tmp_path):
+    file = tmp_path / "t.jsonl"
+    file.write_text('{"type":"custom-title","customTitle":"Old"}\n{broken "custom-title"\n'
+                    '{"type":"custom-title","customTitle":"New"}\n', encoding="utf-8")
+    assert voice.session_title(str(file), "/x") == "New"
+
+
+def test_worktree_name_is_readable():
+    assert voice.session_title("", r"C:\repo\.claude\worktrees\fix-login-c4aa5b") == "fix login"
+
+
+def test_text_is_speakable():
+    assert voice.clean("CLIENT - **Shop** (fork) 🚀") == "CLIENT, Shop"
+    assert voice.clean("deploy nginx now", {"nginx": "engine x"}) == "deploy engine x now"
+
+
+def test_phrase_uses_name_and_language():
+    cfg = {**voice.DEFAULTS, "name": "Ana", "language": "pt"}
+    assert voice.phrase(cfg, "stop", "Loja") == "Ana, a sessão Loja ficou pronta."
+
+
+def test_unavailable_command_engine_uses_the_fallback_voice(monkeypatch):
+    cfg = {**voice.DEFAULTS, "engine": "command", "command": ["app", "{text}"], "voice": "x",
+           "health_url": "http://127.0.0.1:9/", "fallback_voice": "en-US-GuyNeural"}
+    ran = []
+
+    def run(cmd, timeout):
+        ran.append(cmd)
+        Path(cmd[-1]).write_bytes(b"x" * 1000)
+        return True
+    monkeypatch.setattr(voice, "_run", run)
+    assert voice.synthesize(cfg, "hello").suffix == ".mp3"
+    assert "app" not in ran[0] and "en-US-GuyNeural" in ran[0]
+
+
+def test_failed_audio_is_never_cached(monkeypatch, isolated_home):
+    def run(cmd, timeout):
+        Path(cmd[-1]).write_bytes(b"half")
+        return False
+    monkeypatch.setattr(voice, "_run", run)
+    assert voice.synthesize(dict(voice.DEFAULTS), "hello") is None
+    assert list((isolated_home / "cache").iterdir()) == []
+
+
+def test_lock_is_released_after_an_error(monkeypatch, isolated_home):
+    def boom(cfg, text):
+        raise RuntimeError
+    monkeypatch.setattr(voice, "play", boom)
+    with pytest.raises(RuntimeError):
+        voice.speak(dict(voice.DEFAULTS), "x")
+    assert not (isolated_home / voice.LOCK_NAME).exists()
+
+
+def test_hook_never_fails(monkeypatch):
+    monkeypatch.setattr(voice, "run_hook", lambda _: 1 / 0)
+    monkeypatch.setattr(sys, "argv", ["voice.py", "hook"])
+    monkeypatch.setattr(sys, "stdin", io.StringIO("{}"))
+    voice.main()
+
+
+def test_command_line_help_lists_every_command():
+    for name in ("on", "off", "snooze", "quiet", "voice", "voices", "volume", "rate", "doctor"):
+        assert name in voice.cli(["help"])
