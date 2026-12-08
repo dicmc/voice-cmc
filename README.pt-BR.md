@@ -1,4 +1,4 @@
-# voice-herald
+# voice-cmc
 
 [English](README.md)
 
@@ -43,45 +43,45 @@ python -m pip install edge-tts
 Depois, dentro do Claude Code:
 
 ```
-/plugin marketplace add dicmc/voice-herald
-/plugin install voice-herald@voice-herald
+/plugin marketplace add dicmc/voice-cmc
+/plugin install voice-cmc@voice-cmc
 ```
 
 Abra uma sessão nova e configure em português:
 
 ```
-/voice-herald:voice language pt
-/voice-herald:voice voice pt-BR-AntonioNeural
+/voice-cmc:voice language pt
+/voice-cmc:voice voice pt-BR-AntonioNeural
 ```
 
 ## Controle da voz
 
-Rode `/voice-herald:voice panel` para abrir a tela de ajustes no navegador, use os comandos abaixo ou peça ao Claude ("silencia a voz por duas horas").
+Rode `/voice-cmc:voice panel` para abrir a tela de ajustes no navegador, use os comandos abaixo ou peça ao Claude ("silencia a voz por duas horas").
 
 | Comando | O que faz |
 |---|---|
-| `/voice-herald:voice status` | Mostra o que está ligado e por que está quieta |
-| `/voice-herald:voice off` / `on` | Desliga ou liga tudo |
-| `/voice-herald:voice snooze 2h` | Pausa por um tempo (`snooze end` encerra) |
-| `/voice-herald:voice quiet 22:00-08:00` | Horário de silêncio diário (`quiet off`) |
-| `/voice-herald:voice event stop off` | Só fala quando há pedido de permissão |
-| `/voice-herald:voice voices pt-BR` | Lista as vozes |
-| `/voice-herald:voice voice pt-BR-AntonioNeural` | Troca a voz, tocando uma amostra antes |
-| `/voice-herald:voice offline` | Baixa e usa uma voz que não precisa de internet |
-| `/voice-herald:voice effect butler` | Voz mais grave, estilo mordomo (`effect none` desfaz) |
-| `/voice-herald:voice volume 60` | Volume, de 0 a 100 |
-| `/voice-herald:voice rate 10` | Velocidade, de -50 a 100 por cento |
-| `/voice-herald:voice name Ana` | Como a voz chama você |
-| `/voice-herald:voice pronounce nginx = engine x` | Corrige a pronúncia de uma palavra |
-| `/voice-herald:voice doctor` | Descobre o que falta instalar |
+| `/voice-cmc:voice status` | Mostra o que está ligado e por que está quieta |
+| `/voice-cmc:voice off` / `on` | Desliga ou liga tudo |
+| `/voice-cmc:voice snooze 2h` | Pausa por um tempo (`snooze end` encerra) |
+| `/voice-cmc:voice quiet 22:00-08:00` | Horário de silêncio diário (`quiet off`) |
+| `/voice-cmc:voice event stop off` | Só fala quando há pedido de permissão |
+| `/voice-cmc:voice voices pt-BR` | Lista as vozes |
+| `/voice-cmc:voice voice pt-BR-AntonioNeural` | Troca a voz, tocando uma amostra antes |
+| `/voice-cmc:voice offline` | Baixa e usa uma voz que não precisa de internet |
+| `/voice-cmc:voice effect butler` | Voz mais grave, estilo mordomo (`effect none` desfaz) |
+| `/voice-cmc:voice volume 60` | Volume, de 0 a 100 |
+| `/voice-cmc:voice rate 10` | Velocidade, de -50 a 100 por cento |
+| `/voice-cmc:voice name Ana` | Como a voz chama você |
+| `/voice-cmc:voice pronounce nginx = engine x` | Corrige a pronúncia de uma palavra |
+| `/voice-cmc:voice doctor` | Descobre o que falta instalar |
 
-As configurações ficam em `~/.claude/voice-herald/config.json`.
+As configurações ficam em `~/.claude/voice-cmc/config.json`.
 
 ## Motores de voz
 
 - `edge` (padrão): natural e grátis, precisa de internet.
 - `piper`: voz boa que roda no seu computador, sem internet. É opcional: instale com
-  `python -m pip install piper-tts` e rode `/voice-herald:voice offline` (baixa 60 MB). Depois disso,
+  `python -m pip install piper-tts` e rode `/voice-cmc:voice offline` (baixa 60 MB). Depois disso,
   ela também assume sozinha quando a internet falhar.
 - `system`: voz do próprio sistema, funciona sem internet.
 - `command`: qualquer programa seu que transforme texto em WAV. O exemplo está no

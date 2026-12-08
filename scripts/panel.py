@@ -161,7 +161,7 @@ def make_server(panel: Panel, token: str, port: int = 0) -> ThreadingHTTPServer:
 
 def run(panel: Panel | None = None, open_browser: bool = True) -> None:
     token = secrets.token_urlsafe(24)
-    server = make_server(panel or Panel(), token, int(os.environ.get("VOICE_HERALD_PORT") or 0))
+    server = make_server(panel or Panel(), token, int(os.environ.get("VOICE_CMC_PORT") or 0))
 
     def watchdog():
         while time.time() - server.last_seen < IDLE_SECONDS:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""voice-herald: Claude Code tells you, out loud, which session finished or needs you.
+"""voice-cmc: Claude Code tells you, out loud, which session finished or needs you.
 
 As a hook:  voice.py hook        (reads the hook JSON from stdin, never blocks Claude)
 As a CLI:   voice.py help        (on, off, snooze, voice, voices, volume, rate, ...)
@@ -66,10 +66,10 @@ PHRASES = {
 # ---------------------------------------------------------------- config
 
 def home() -> Path:
-    if os.environ.get("VOICE_HERALD_HOME"):
-        return Path(os.environ["VOICE_HERALD_HOME"])
+    if os.environ.get("VOICE_CMC_HOME"):
+        return Path(os.environ["VOICE_CMC_HOME"])
     base = os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude"
-    return Path(base) / "voice-herald"
+    return Path(base) / "voice-cmc"
 
 
 def load_config() -> dict:
@@ -375,7 +375,7 @@ def run_hook(stdin_text: str) -> None:
 
 # ---------------------------------------------------------------- commands
 
-HELP = """voice-herald commands
+HELP = """voice-cmc commands
   panel                      open the settings page in the browser
   status                     what is on, which voice, why it is quiet
   on | off                   turn every announcement on or off

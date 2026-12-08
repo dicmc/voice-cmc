@@ -1,4 +1,4 @@
-# voice-herald guide
+# voice-cmc guide
 
 [Português](GUIDE.pt-BR.md) · [Back to the README](../README.md)
 
@@ -55,20 +55,20 @@ pipx ensurepath
 In a terminal:
 
 ```bash
-claude plugin marketplace add dicmc/voice-herald
-claude plugin install voice-herald@voice-herald
+claude plugin marketplace add dicmc/voice-cmc
+claude plugin install voice-cmc@voice-cmc
 ```
 
-Inside Claude Code you can use `/plugin marketplace add dicmc/voice-herald` and
-`/plugin install voice-herald@voice-herald` instead.
+Inside Claude Code you can use `/plugin marketplace add dicmc/voice-cmc` and
+`/plugin install voice-cmc@voice-cmc` instead.
 
 ### 3. Check
 
 Fully restart Claude Code, open a **new session** and run:
 
 ```
-/voice-herald:voice doctor
-/voice-herald:voice test
+/voice-cmc:voice doctor
+/voice-cmc:voice test
 ```
 
 `doctor` should show no `MISSING` line:
@@ -85,7 +85,7 @@ player    ffplay
 ## The settings panel
 
 ```
-/voice-herald:voice panel
+/voice-cmc:voice panel
 ```
 
 It opens in your browser, in English or Portuguese according to the language of the phrases, and follows
@@ -120,7 +120,7 @@ five minutes after you close the tab.
 
 ## All commands
 
-Type them after `/voice-herald:voice`, or ask in your own words: "mute the voice for two hours".
+Type them after `/voice-cmc:voice`, or ask in your own words: "mute the voice for two hours".
 
 | Command | Example | What it does |
 |---|---|---|
@@ -165,7 +165,7 @@ Type them after `/voice-herald:voice`, or ask in your own words: "mute the voice
 python -m pip install piper-tts
 ```
 
-Then run `/voice-herald:voice offline`. It picks a voice for your language; to pick another, pass
+Then run `/voice-cmc:voice offline`. It picks a voice for your language; to pick another, pass
 its name from the [samples page](https://rhasspy.github.io/piper-samples): `offline en_US-ryan-medium`.
 Once installed, it also takes over when the online voice fails, if it speaks the language of your phrases.
 
@@ -195,7 +195,7 @@ Only clone a voice with permission from the person it belongs to.
 
 ## Configuration file
 
-`~/.claude/voice-herald/config.json` (on Windows, `%USERPROFILE%\.claude\voice-herald\config.json`).
+`~/.claude/voice-cmc/config.json` (on Windows, `%USERPROFILE%\.claude\voice-cmc\config.json`).
 It appears the first time you change something.
 
 | Key | Default | Values |
@@ -220,9 +220,9 @@ Environment variables:
 
 | Variable | Effect |
 |---|---|
-| `VOICE_HERALD_HOME` | Another folder for settings, cache and log |
+| `VOICE_CMC_HOME` | Another folder for settings, cache and log |
 | `CLAUDE_CONFIG_DIR` | Used instead of `~/.claude` when set |
-| `VOICE_HERALD_PORT` | Fixed port for the panel |
+| `VOICE_CMC_PORT` | Fixed port for the panel |
 
 ## Privacy and files
 
@@ -261,7 +261,7 @@ the app; without one, the folder name is spoken.
 
 ## Troubleshooting
 
-Start with `/voice-herald:voice doctor`, then `status`, then `log`.
+Start with `/voice-cmc:voice doctor`, then `status`, then `log`.
 
 | Symptom | Cause and fix |
 |---|---|
@@ -286,18 +286,18 @@ Still stuck? Open an issue with the output of `doctor` and `status`, without pri
 Update:
 
 ```bash
-claude plugin marketplace update voice-herald
-claude plugin update voice-herald@voice-herald
+claude plugin marketplace update voice-cmc
+claude plugin update voice-cmc@voice-cmc
 ```
 
 Uninstall:
 
 ```bash
-claude plugin uninstall voice-herald@voice-herald
-claude plugin marketplace remove voice-herald
+claude plugin uninstall voice-cmc@voice-cmc
+claude plugin marketplace remove voice-cmc
 ```
 
-Settings, log and audio remain in `~/.claude/voice-herald`; delete that folder to remove everything.
+Settings, log and audio remain in `~/.claude/voice-cmc`; delete that folder to remove everything.
 
 ## FAQ
 

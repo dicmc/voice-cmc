@@ -1,6 +1,6 @@
 ---
 name: voice
-description: Control the spoken session announcements of voice-herald. Use when the user wants to turn the voice on or off, mute or snooze it, set quiet hours, change or list voices, adjust volume or speed, fix a pronunciation, test the voice, or find out why it is silent.
+description: Control the spoken session announcements of voice-cmc. Use when the user wants to turn the voice on or off, mute or snooze it, set quiet hours, change or list voices, adjust volume or speed, fix a pronunciation, test the voice, or find out why it is silent.
 argument-hint: "[on | off | snooze 1h | voice <id> | volume 70 | status]"
 ---
 

@@ -13,7 +13,7 @@ import voice  # noqa: E402
 
 @pytest.fixture(autouse=True)
 def isolated_home(tmp_path, monkeypatch):
-    monkeypatch.setenv("VOICE_HERALD_HOME", str(tmp_path))
+    monkeypatch.setenv("VOICE_CMC_HOME", str(tmp_path))
     return tmp_path
 
 

@@ -8,7 +8,7 @@ labels: bug
 
 **Operating system and Claude Code version:**
 
-**Output of `/voice-herald:voice doctor` and `/voice-herald:voice status`:**
+**Output of `/voice-cmc:voice doctor` and `/voice-cmc:voice status`:**
 
 ```
 paste here

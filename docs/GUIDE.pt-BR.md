@@ -1,4 +1,4 @@
-# Guia do voice-herald
+# Guia do voice-cmc
 
 [English](GUIDE.md) · [Voltar ao início](../README.pt-BR.md)
 
@@ -55,21 +55,21 @@ O `pipx` entra porque sistemas recentes recusam o `pip install` fora de um ambie
 No terminal:
 
 ```bash
-claude plugin marketplace add dicmc/voice-herald
-claude plugin install voice-herald@voice-herald
+claude plugin marketplace add dicmc/voice-cmc
+claude plugin install voice-cmc@voice-cmc
 ```
 
-Dentro do Claude Code, dá para usar `/plugin marketplace add dicmc/voice-herald` e
-`/plugin install voice-herald@voice-herald`.
+Dentro do Claude Code, dá para usar `/plugin marketplace add dicmc/voice-cmc` e
+`/plugin install voice-cmc@voice-cmc`.
 
 ### 3. Português e teste
 
 Feche o Claude Code por completo, abra uma **sessão nova** e rode:
 
 ```
-/voice-herald:voice doctor
-/voice-herald:voice language pt
-/voice-herald:voice voice pt-BR-AntonioNeural
+/voice-cmc:voice doctor
+/voice-cmc:voice language pt
+/voice-cmc:voice voice pt-BR-AntonioNeural
 ```
 
 O `doctor` não deve mostrar nenhuma linha com `MISSING`:
@@ -86,7 +86,7 @@ O último comando fala "Esta é a minha voz." A partir daí, toda sessão avisa 
 ## O painel de ajustes
 
 ```
-/voice-herald:voice panel
+/voice-cmc:voice panel
 ```
 
 Ele abre no navegador, em português ou inglês conforme o idioma das frases, e acompanha o tema claro ou
@@ -121,7 +121,7 @@ depois de você fechar a aba.
 
 ## Todos os comandos
 
-Digite depois de `/voice-herald:voice` ou peça com suas palavras: "silencia a voz por duas horas".
+Digite depois de `/voice-cmc:voice` ou peça com suas palavras: "silencia a voz por duas horas".
 
 | Comando | Exemplo | O que faz |
 |---|---|---|
@@ -166,7 +166,7 @@ Digite depois de `/voice-herald:voice` ou peça com suas palavras: "silencia a v
 python -m pip install piper-tts
 ```
 
-Depois rode `/voice-herald:voice offline`. Ele escolhe uma voz do seu idioma; para usar outra, informe
+Depois rode `/voice-cmc:voice offline`. Ele escolhe uma voz do seu idioma; para usar outra, informe
 o nome que está na [página de amostras](https://rhasspy.github.io/piper-samples): `offline pt_BR-cadu-medium`.
 Depois de instalada, ela também assume quando a voz da internet falha, se for do idioma das frases.
 
@@ -196,7 +196,7 @@ Só clone uma voz com autorização da pessoa.
 
 ## Arquivo de configuração
 
-`~/.claude/voice-herald/config.json` (no Windows, `%USERPROFILE%\.claude\voice-herald\config.json`).
+`~/.claude/voice-cmc/config.json` (no Windows, `%USERPROFILE%\.claude\voice-cmc\config.json`).
 Ele aparece na primeira vez que você muda algo.
 
 | Chave | Padrão | Valores |
@@ -221,9 +221,9 @@ Variáveis de ambiente:
 
 | Variável | Efeito |
 |---|---|
-| `VOICE_HERALD_HOME` | Outra pasta para ajustes, áudios e histórico |
+| `VOICE_CMC_HOME` | Outra pasta para ajustes, áudios e histórico |
 | `CLAUDE_CONFIG_DIR` | Usada no lugar de `~/.claude`, quando existe |
-| `VOICE_HERALD_PORT` | Porta fixa para o painel |
+| `VOICE_CMC_PORT` | Porta fixa para o painel |
 
 ## Privacidade e arquivos
 
@@ -262,7 +262,7 @@ que aparece no app; sem título, a voz fala o nome da pasta.
 
 ## Solução de problemas
 
-Comece por `/voice-herald:voice doctor`, depois `status` e `log`.
+Comece por `/voice-cmc:voice doctor`, depois `status` e `log`.
 
 | Sintoma | Causa e correção |
 |---|---|
@@ -287,18 +287,18 @@ Não resolveu? Abra uma issue com o resultado de `doctor` e `status`, sem dados 
 Atualizar:
 
 ```bash
-claude plugin marketplace update voice-herald
-claude plugin update voice-herald@voice-herald
+claude plugin marketplace update voice-cmc
+claude plugin update voice-cmc@voice-cmc
 ```
 
 Desinstalar:
 
 ```bash
-claude plugin uninstall voice-herald@voice-herald
-claude plugin marketplace remove voice-herald
+claude plugin uninstall voice-cmc@voice-cmc
+claude plugin marketplace remove voice-cmc
 ```
 
-Ajustes, histórico e áudios continuam em `~/.claude/voice-herald`; apague essa pasta para remover tudo.
+Ajustes, histórico e áudios continuam em `~/.claude/voice-cmc`; apague essa pasta para remover tudo.
 
 ## Perguntas frequentes
 

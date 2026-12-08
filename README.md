@@ -1,4 +1,4 @@
-# voice-herald
+# voice-cmc
 
 [Português](README.pt-BR.md)
 
@@ -43,42 +43,42 @@ python -m pip install edge-tts
 Then, inside Claude Code:
 
 ```
-/plugin marketplace add dicmc/voice-herald
-/plugin install voice-herald@voice-herald
+/plugin marketplace add dicmc/voice-cmc
+/plugin install voice-cmc@voice-cmc
 ```
 
-Start a new session and try `/voice-herald:voice test`.
+Start a new session and try `/voice-cmc:voice test`.
 
 ## Control the voice
 
-Run `/voice-herald:voice panel` to open a settings page in your browser, use the commands below, or just ask Claude ("mute the voice for two hours").
+Run `/voice-cmc:voice panel` to open a settings page in your browser, use the commands below, or just ask Claude ("mute the voice for two hours").
 
 | Command | What it does |
 |---|---|
-| `/voice-herald:voice status` | Shows what is on and why it is quiet |
-| `/voice-herald:voice off` / `on` | Turns everything off or on |
-| `/voice-herald:voice snooze 2h` | Stays quiet for a while (`snooze end` to stop) |
-| `/voice-herald:voice quiet 22:00-08:00` | Quiet hours every day (`quiet off`) |
-| `/voice-herald:voice event stop off` | Only speaks for permission requests |
-| `/voice-herald:voice voices en-GB` | Lists voices |
-| `/voice-herald:voice voice en-GB-RyanNeural` | Switches voice, after playing a sample |
-| `/voice-herald:voice offline` | Downloads and uses a voice that needs no internet |
-| `/voice-herald:voice effect butler` | Deeper, butler-like voice (`effect none` to undo) |
-| `/voice-herald:voice volume 60` | Volume, 0 to 100 |
-| `/voice-herald:voice rate 10` | Speed, -50 to 100 percent |
-| `/voice-herald:voice language pt` | Language of the phrases: `en` or `pt` |
-| `/voice-herald:voice name Ana` | What the voice calls you |
-| `/voice-herald:voice pronounce nginx = engine x` | Fixes how a word sounds |
-| `/voice-herald:voice doctor` | Finds what is missing |
+| `/voice-cmc:voice status` | Shows what is on and why it is quiet |
+| `/voice-cmc:voice off` / `on` | Turns everything off or on |
+| `/voice-cmc:voice snooze 2h` | Stays quiet for a while (`snooze end` to stop) |
+| `/voice-cmc:voice quiet 22:00-08:00` | Quiet hours every day (`quiet off`) |
+| `/voice-cmc:voice event stop off` | Only speaks for permission requests |
+| `/voice-cmc:voice voices en-GB` | Lists voices |
+| `/voice-cmc:voice voice en-GB-RyanNeural` | Switches voice, after playing a sample |
+| `/voice-cmc:voice offline` | Downloads and uses a voice that needs no internet |
+| `/voice-cmc:voice effect butler` | Deeper, butler-like voice (`effect none` to undo) |
+| `/voice-cmc:voice volume 60` | Volume, 0 to 100 |
+| `/voice-cmc:voice rate 10` | Speed, -50 to 100 percent |
+| `/voice-cmc:voice language pt` | Language of the phrases: `en` or `pt` |
+| `/voice-cmc:voice name Ana` | What the voice calls you |
+| `/voice-cmc:voice pronounce nginx = engine x` | Fixes how a word sounds |
+| `/voice-cmc:voice doctor` | Finds what is missing |
 
-Settings live in `~/.claude/voice-herald/config.json`.
+Settings live in `~/.claude/voice-cmc/config.json`.
 
 ## Voice engines
 
 | Engine | Quality | Needs internet | Notes |
 |---|---|---|---|
 | `edge` (default) | Natural | Yes | Free, through [edge-tts](https://github.com/rany2/edge-tts) |
-| `piper` | Good | No | Runs on your machine; `/voice-herald:voice offline` downloads a 60 MB voice |
+| `piper` | Good | No | Runs on your machine; `/voice-cmc:voice offline` downloads a 60 MB voice |
 | `system` | Basic | No | Windows, macOS `say`, or `espeak-ng` on Linux |
 | `command` | Yours | Depends | Any program that turns text into a WAV file |
 
@@ -88,7 +88,7 @@ The offline voice is optional and is not stored in this repository:
 python -m pip install piper-tts
 ```
 
-Then run `/voice-herald:voice offline`. Once installed, it also takes over whenever the internet
+Then run `/voice-cmc:voice offline`. Once installed, it also takes over whenever the internet
 fails. [Piper](https://github.com/OHF-Voice/piper1-gpl) is a separate program under the GPL, and
 each [voice](https://rhasspy.github.io/piper-samples) has its own license.
 
