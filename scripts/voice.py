@@ -54,11 +54,15 @@ PHRASES = {
         "stop": "{name}{title} is ready.",
         "permission": "{name}{title} needs your permission.",
         "test": "{name}this is how I sound.",
+        "on": "Voice on.",
+        "off": "Voice off.",
     },
     "pt": {
         "stop": "{name}a sessão {title} ficou pronta.",
         "permission": "{name}a sessão {title} precisa da sua autorização.",
         "test": "{name}esta é a minha voz.",
+        "on": "Voz ligada.",
+        "off": "Voz desligada.",
     },
 }
 
@@ -379,6 +383,8 @@ HELP = """voice-cmc commands
   panel                      open the settings page in the browser
   status                     what is on, which voice, why it is quiet
   on | off                   turn every announcement on or off
+  toggle                     switch between on and off, and say which
+  shortcuts                  put "on/off" and "panel" shortcuts on the desktop
   snooze 30m | 2h | end      stay quiet for a while
   quiet 22:00-08:00 | off    quiet hours, every day
   event stop|permission on|off
@@ -431,6 +437,53 @@ def doctor(cfg: dict) -> str:
     return "\n".join(rows)
 
 
+def desktop_dir() -> Path:
+    if sys.platform == "win32":
+        out = subprocess.run(["powershell", "-NoProfile", "-Command",
+                              "[Environment]::GetFolderPath('Desktop')"],
+                             capture_output=True, text=True, timeout=30).stdout.strip()
+        if out:
+            return Path(out)
+    elif shutil.which("xdg-user-dir"):
+        out = subprocess.run(["xdg-user-dir", "DESKTOP"], capture_output=True, text=True).stdout.strip()
+        if out:
+            return Path(out)
+    return Path.home() / "Desktop"
+
+
+def make_shortcuts(folder: Path | None = None) -> list:
+    """Desktop shortcuts: 'Voice on-off' (toggle) and 'Voice panel'. Returns the files made."""
+    folder = folder or desktop_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    script = Path(__file__).resolve()
+    items = [("Voice on-off", "toggle"), ("Voice panel", "panel")]
+    made = []
+    if sys.platform == "win32":
+        exe = Path(sys.executable)
+        quiet = exe.with_name("pythonw.exe") if exe.with_name("pythonw.exe").exists() else exe
+        for label, cmd in items:
+            link = folder / f"{label}.lnk"
+            ps = ("$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:VC_LINK);"
+                  "$s.TargetPath=$env:VC_EXE;$s.Arguments=$env:VC_ARGS;$s.Save()")
+            env = {**os.environ, "VC_LINK": str(link), "VC_EXE": str(quiet), "VC_ARGS": f'"{script}" {cmd}'}
+            subprocess.run(["powershell", "-NoProfile", "-Command", ps], env=env, check=True, timeout=30)
+            made.append(link)
+    elif sys.platform == "darwin":
+        for label, cmd in items:
+            path = folder / f"{label}.command"
+            path.write_text(f'#!/bin/sh\n"{sys.executable}" "{script}" {cmd}\n', encoding="utf-8")
+            path.chmod(0o755)
+            made.append(path)
+    else:
+        for label, cmd in items:
+            path = folder / f"{label.replace(' ', '-').lower()}.desktop"
+            path.write_text("[Desktop Entry]\nType=Application\nTerminal=false\n"
+                            f"Name={label}\nExec=\"{sys.executable}\" \"{script}\" {cmd}\n", encoding="utf-8")
+            path.chmod(0o755)
+            made.append(path)
+    return made
+
+
 def cli(args: list) -> str:
     cfg = load_config()
     cmd, rest = (args[0].lower(), args[1:]) if args else ("status", [])
@@ -451,6 +504,15 @@ def cli(args: list) -> str:
         cfg["enabled"] = cmd == "on"
         cfg["snooze_until"] = 0
         return saved(f"Voice {cmd.upper()}")
+    if cmd == "toggle":
+        cfg["enabled"] = not cfg["enabled"]
+        cfg["snooze_until"] = 0
+        save_config(cfg)
+        said = phrase(cfg, "on" if cfg["enabled"] else "off")
+        speak(cfg, said)  # spoken confirmation: the shortcut has no window
+        return said
+    if cmd == "shortcuts":
+        return "\n".join(str(path) for path in make_shortcuts())
     if cmd == "snooze":
         if need().lower() in ("end", "off"):
             cfg["snooze_until"] = 0

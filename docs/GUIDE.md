@@ -127,6 +127,8 @@ Type them after `/voice-cmc:voice`, or ask in your own words: "mute the voice fo
 | `status` | `status` | What is on, which voice, why it is quiet |
 | `panel` | `panel` | Opens the settings panel |
 | `on`, `off` | `off` | Turns everything on or off; both end a pause |
+| `toggle` | `toggle` | Switches on/off and says "Voice on" or "Voice off" |
+| `shortcuts` | `shortcuts` | Puts two shortcuts on the desktop: **Voice on-off** and **Voice panel** |
 | `snooze` | `snooze 30m`, `snooze 2h`, `snooze end` | Temporary pause |
 | `quiet` | `quiet 22:00-08:00`, `quiet off` | Daily quiet hours; may cross midnight |
 | `event` | `event stop off` | Chooses events: `stop` (finished) and `permission` |

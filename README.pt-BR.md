@@ -62,6 +62,7 @@ Rode `/voice-cmc:voice panel` para abrir a tela de ajustes no navegador, use os 
 |---|---|
 | `/voice-cmc:voice status` | Mostra o que está ligado e por que está quieta |
 | `/voice-cmc:voice off` / `on` | Desliga ou liga tudo |
+| `/voice-cmc:voice shortcuts` | Atalhos na Área de Trabalho para ligar/desligar a voz e abrir o painel com um clique, sem abrir o Claude |
 | `/voice-cmc:voice snooze 2h` | Pausa por um tempo (`snooze end` encerra) |
 | `/voice-cmc:voice quiet 22:00-08:00` | Horário de silêncio diário (`quiet off`) |
 | `/voice-cmc:voice event stop off` | Só fala quando há pedido de permissão |

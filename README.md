@@ -57,6 +57,7 @@ Run `/voice-cmc:voice panel` to open a settings page in your browser, use the co
 |---|---|
 | `/voice-cmc:voice status` | Shows what is on and why it is quiet |
 | `/voice-cmc:voice off` / `on` | Turns everything off or on |
+| `/voice-cmc:voice shortcuts` | Desktop shortcuts to switch the voice on/off and open the panel with one click, without opening Claude |
 | `/voice-cmc:voice snooze 2h` | Stays quiet for a while (`snooze end` to stop) |
 | `/voice-cmc:voice quiet 22:00-08:00` | Quiet hours every day (`quiet off`) |
 | `/voice-cmc:voice event stop off` | Only speaks for permission requests |

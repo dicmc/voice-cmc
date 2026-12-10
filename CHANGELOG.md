@@ -11,5 +11,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and
 - Local settings page (`panel`).
 - Engines: `edge`, `piper` (offline), `system` and `command`.
 - `butler` voice effect.
+- `toggle` command and desktop shortcuts (`shortcuts`) to switch the voice on/off with one click.
 - Phrases in English and Portuguese.
 - Complete guide with screenshots, in English and Portuguese.

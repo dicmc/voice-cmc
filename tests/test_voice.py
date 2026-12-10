@@ -326,3 +326,26 @@ def test_documentation_links_point_to_real_files_and_sections():
                 if anchor not in [slug(h) for h in heads]:
                     broken.append(f"{doc.name}: {link}")
     assert not broken
+
+
+def test_toggle_flips_and_speaks(monkeypatch):
+    spoken = []
+    monkeypatch.setattr(voice, "speak", lambda cfg, text: spoken.append(text) or (True, ""))
+    voice.cli(["snooze", "2h"])
+    assert voice.cli(["toggle"]) == "Voice off."
+    cfg = voice.load_config()
+    assert cfg["enabled"] is False and cfg["snooze_until"] == 0
+    assert voice.cli(["toggle"]) == "Voice on." and voice.load_config()["enabled"] is True
+    assert spoken == ["Voice off.", "Voice on."]
+
+
+def test_shortcuts_point_to_toggle_and_panel(tmp_path, monkeypatch):
+    if sys.platform == "win32":
+        runs = []
+        monkeypatch.setattr(voice.subprocess, "run", lambda cmd, **kw: runs.append(kw["env"]["VC_ARGS"]))
+        made = voice.make_shortcuts(tmp_path)
+        assert [m.name for m in made] == ["Voice on-off.lnk", "Voice panel.lnk"]
+        assert runs[0].endswith(" toggle") and runs[1].endswith(" panel")
+    else:
+        made = voice.make_shortcuts(tmp_path)
+        assert "toggle" in made[0].read_text() and "panel" in made[1].read_text()

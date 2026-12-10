@@ -21,6 +21,7 @@ If `python` is not found, use `python3`. Put every value in quotes. Request: $AR
 | A screen, menu or panel to change things | `panel` (run in the background; it opens the browser) |
 | Current state | `status` |
 | Turn on / turn off | `on` / `off` |
+| Switch without saying which / desktop shortcut, button, one click outside Claude | `toggle` / `shortcuts` |
 | Quiet for a while / end it | `snooze "2h"` / `snooze end` |
 | Quiet every night / cancel | `quiet "22:00-08:00"` / `quiet off` |
 | Only some events | `event stop off`, `event permission on` |

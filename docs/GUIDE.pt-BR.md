@@ -128,6 +128,8 @@ Digite depois de `/voice-cmc:voice` ou peça com suas palavras: "silencia a voz 
 | `status` | `status` | O que está ligado, qual voz e por que está quieta |
 | `panel` | `panel` | Abre o painel de ajustes |
 | `on`, `off` | `off` | Liga ou desliga tudo; os dois encerram a pausa |
+| `toggle` | `toggle` | Alterna ligado/desligado e fala "Voz ligada" ou "Voz desligada" |
+| `shortcuts` | `shortcuts` | Cria dois atalhos na Área de Trabalho: **Voice on-off** e **Voice panel** |
 | `snooze` | `snooze 30m`, `snooze 2h`, `snooze end` | Pausa temporária |
 | `quiet` | `quiet 22:00-08:00`, `quiet off` | Silêncio diário; pode passar da meia-noite |
 | `event` | `event stop off` | Escolhe os avisos: `stop` (terminou) e `permission` |
